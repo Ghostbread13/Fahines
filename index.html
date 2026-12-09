@@ -365,7 +365,7 @@
 
   <script>
     const SUPABASE_URL = 'https://jujaxqllxfeifrcfepek.supabase.co';
-    const SUPABASE_ANON_KEY = 'Sb_publishable_fvzcS10l3cZqTSARnWbWSg_2S4JDXbt';
+    const SUPABASE_ANON_KEY = 'sb_publishable_fvzcS10l3cZqTSARnWbWSg_2S4JDXbt';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -398,7 +398,7 @@
       btn.textContent = 'إرسال الطلب 💌';
 
       if (error) {
-        statusEl.textContent = 'حدث خطأ أثناء حفظ الطلب، تحقق من مفتاح الربط واسم الجدول orders.';
+        statusEl.textContent = `حدث خطأ أثناء حفظ الطلب: ${error.message}`;
         statusEl.className = 'status-msg status-error';
       } else {
         statusEl.textContent = 'تم تسجيل طلبك بنجاح! شكراً لاختياركم Fahines ♡';
