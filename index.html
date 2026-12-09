@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@700&family=Caveat:wght@700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="order-submit.js"></script>
 
   <style>
     :root {
@@ -22,11 +23,7 @@
       --text-muted: #7a5c66;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Cairo', sans-serif;
@@ -45,7 +42,7 @@
 
     .container {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: var(--bg-card);
       border: 2.5px solid var(--pink-border);
       border-radius: 32px;
@@ -61,16 +58,14 @@
       font-size: 22px;
       user-select: none;
       opacity: 0.7;
+      pointer-events: none;
     }
     .h1 { top: 18px; left: 20px; transform: rotate(-15deg); }
     .h2 { top: 82px; right: 18px; transform: rotate(15deg); }
     .h3 { bottom: 95px; left: 18px; transform: rotate(12deg); }
     .h4 { bottom: 24px; right: 22px; transform: rotate(-10deg); }
 
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
+    header { text-align: center; margin-bottom: 18px; }
 
     .tagline-script {
       font-family: 'Caveat', cursive;
@@ -104,6 +99,7 @@
       justify-content: center;
       align-items: center;
       gap: 10px;
+      margin-bottom: 12px;
     }
 
     .services-dots span.dot {
@@ -114,6 +110,28 @@
       display: inline-block;
     }
 
+    .quick-tags { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+    .quick-tag-btn {
+      background: var(--pink-soft);
+      border: 1.5px solid var(--pink-border);
+      color: var(--pink-dark);
+      border-radius: 50px;
+      padding: 5px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .quick-tag-btn:hover,
+    .quick-tag-btn.active {
+      background: var(--pink-accent);
+      color: #fff;
+      border-color: var(--pink-accent);
+    }
+
     .order-header-pill {
       background: var(--pink-pill);
       border: 2px dashed #ffffff;
@@ -122,7 +140,7 @@
       padding: 9px 26px;
       text-align: center;
       width: fit-content;
-      margin: 0 auto 18px;
+      margin: 16px auto 18px;
       font-size: 20px;
       font-weight: 800;
       color: var(--text-main);
@@ -148,14 +166,10 @@
       border-bottom: 1.5px dashed var(--pink-pill);
     }
 
-    .form-row:last-of-type {
-      border-bottom: none;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
+    .form-row:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
 
     .form-label {
-      min-width: 122px;
+      min-width: 128px;
       font-size: 14px;
       font-weight: 700;
       color: var(--text-main);
@@ -178,10 +192,7 @@
       transition: 0.2s;
     }
 
-    .form-input:focus {
-      background: #ffffff;
-      border-color: var(--pink-accent);
-    }
+    .form-input:focus { background: #ffffff; border-color: var(--pink-accent); }
 
     .submit-btn {
       width: 100%;
@@ -199,44 +210,45 @@
       transition: 0.2s;
     }
 
-    .submit-btn:hover:not(:disabled) {
-      background: var(--pink-dark);
-      transform: translateY(-1px);
-    }
+    .submit-btn:hover:not(:disabled) { background: var(--pink-dark); transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    .submit-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
+    .confirmation-box { display: none; border-radius: 20px; padding: 16px; text-align: center; }
 
-    .status-msg {
-      display: none;
-      margin-top: 14px;
-      border-radius: 18px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .status-success {
-      display: block;
+    .success-box {
       background: var(--pink-soft);
-      border: 1.5px solid var(--pink-accent);
-      color: var(--pink-dark);
+      border: 2px solid var(--pink-accent);
+      color: var(--text-main);
     }
 
-    .status-error {
-      display: block;
+    .error-box {
+      margin-top: 14px;
       background: #ffe5ea;
       border: 1.5px solid #d6336c;
       color: #a61e4d;
+      font-size: 13.5px;
+      font-weight: 700;
     }
 
-    footer {
-      text-align: center;
-      margin-top: 8px;
+    .confirm-title { font-size: 15.5px; font-weight: 800; color: var(--pink-dark); margin-bottom: 8px; }
+    .confirm-line { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+
+    .new-order-btn {
+      margin-top: 12px;
+      background: #ffffff;
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-accent);
+      border-radius: 50px;
+      padding: 7px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
+
+    .new-order-btn:hover { background: var(--pink-pill); }
+
+    footer { text-align: center; margin-top: 8px; }
 
     .thank-you-pill {
       background: var(--pink-pill);
@@ -251,19 +263,8 @@
       margin-bottom: 10px;
     }
 
-    .footer-sub {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      font-size: 13px;
-    }
+    .footer-sub { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; }
+    .footer-links { display: flex; justify-content: center; gap: 12px; font-size: 13px; }
 
     .footer-links a {
       color: var(--pink-dark);
@@ -275,11 +276,7 @@
     }
 
     @media (max-width: 440px) {
-      .form-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-      }
+      .form-row { flex-direction: column; align-items: stretch; gap: 6px; }
       .brand-title { font-size: 32px; }
     }
   </style>
@@ -303,6 +300,12 @@
         <span class="dot"></span>
         <span>Print</span>
       </div>
+
+      <div class="quick-tags" aria-label="اختيار سريع للتصنيف">
+        <button type="button" class="quick-tag-btn" onclick="selectCategory('مناسبات - ', this)">🎉 مناسبات</button>
+        <button type="button" class="quick-tag-btn" onclick="selectCategory('هدايا - ', this)">🎁 هدايا</button>
+        <button type="button" class="quick-tag-btn" onclick="selectCategory('مطبوعات - ', this)">🖨️ مطبوعات</button>
+      </div>
     </header>
 
     <div class="order-header-pill">
@@ -314,43 +317,103 @@
       <form id="orderForm" onsubmit="submitOrderToSupabase(event)">
         <div class="form-row">
           <label class="form-label" for="customerName">👤 اسم الزبون:</label>
-          <input class="form-input" type="text" id="customerName" required />
+          <input class="form-input" type="text" id="customerName" placeholder="الاسم الكامل" required />
         </div>
 
         <div class="form-row">
           <label class="form-label" for="customerPhone">📞 رقم الهاتف:</label>
-          <input class="form-input" type="tel" id="customerPhone" required />
+          <input class="form-input" type="tel" id="customerPhone" placeholder="مثال: 0550123456" required />
         </div>
 
         <div class="form-row">
           <label class="form-label" for="productName">🎁 اسم المنتج:</label>
-          <input class="form-input" type="text" id="productName" required />
+          <input class="form-input" type="text" id="productName" placeholder="مثال: بطاقات دعوة أو هدية مخصصة" required />
         </div>
 
         <div class="form-row">
           <label class="form-label" for="quantity">📦 الكمية:</label>
-          <input class="form-input" type="number" id="quantity" min="1" value="1" required />
+          <input class="form-input" type="number" id="quantity" min="1" max="100000" value="1" required />
         </div>
 
         <div class="form-row">
           <label class="form-label" for="notes">📝 ملاحظات إضافية:</label>
-          <input class="form-input" type="text" id="notes" />
+          <input class="form-input" type="text" id="notes" placeholder="الألوان، النص، أو تفاصيل إضافية..." />
         </div>
 
         <div class="form-row">
           <label class="form-label" for="wilaya">📍 الولاية:</label>
-          <input class="form-input" type="text" id="wilaya" required />
+          <select class="form-input" id="wilaya" required>
+            <option value="">اختر الولاية...</option>
+            <option value="01 - أدرار">01 - أدرار</option>
+            <option value="02 - الشلف">02 - الشلف</option>
+            <option value="03 - الأغواط">03 - الأغواط</option>
+            <option value="04 - أم البواقي">04 - أم البواقي</option>
+            <option value="05 - باتنة">05 - باتنة</option>
+            <option value="06 - بجاية">06 - بجاية</option>
+            <option value="07 - بسكرة">07 - بسكرة</option>
+            <option value="08 - بشار">08 - بشار</option>
+            <option value="09 - البليدة">09 - البليدة</option>
+            <option value="10 - البويرة">10 - البويرة</option>
+            <option value="11 - تمنراست">11 - تمنراست</option>
+            <option value="12 - تبسة">12 - تبسة</option>
+            <option value="13 - تلمسان">13 - تلمسان</option>
+            <option value="14 - تيارت">14 - تيارت</option>
+            <option value="15 - تيزي وزو">15 - تيزي وزو</option>
+            <option value="16 - الجزائر">16 - الجزائر</option>
+            <option value="17 - الجلفة">17 - الجلفة</option>
+            <option value="18 - جيجل">18 - جيجل</option>
+            <option value="19 - سطيف">19 - سطيف</option>
+            <option value="20 - سعيدة">20 - سعيدة</option>
+            <option value="21 - سكيكدة">21 - سكيكدة</option>
+            <option value="22 - سيدي بلعباس">22 - سيدي بلعباس</option>
+            <option value="23 - عنابة">23 - عنابة</option>
+            <option value="24 - قالمة">24 - قالمة</option>
+            <option value="25 - قسنطينة">25 - قسنطينة</option>
+            <option value="26 - المدية">26 - المدية</option>
+            <option value="27 - مستغانم">27 - مستغانم</option>
+            <option value="28 - المسيلة">28 - المسيلة</option>
+            <option value="29 - معسكر">29 - معسكر</option>
+            <option value="30 - ورقلة">30 - ورقلة</option>
+            <option value="31 - وهران">31 - وهران</option>
+            <option value="32 - البيض">32 - البيض</option>
+            <option value="33 - إليزي">33 - إليزي</option>
+            <option value="34 - برج بوعريريج">34 - برج بوعريريج</option>
+            <option value="35 - بومرداس">35 - بومرداس</option>
+            <option value="36 - الطارف">36 - الطارف</option>
+            <option value="37 - تندوف">37 - تندوف</option>
+            <option value="38 - تيسمسيلت">38 - تيسمسيلت</option>
+            <option value="39 - الوادي">39 - الوادي</option>
+            <option value="40 - خنشلة">40 - خنشلة</option>
+            <option value="41 - سوق أهراس">41 - سوق أهراس</option>
+            <option value="42 - تيبازة">42 - تيبازة</option>
+            <option value="43 - ميلة">43 - ميلة</option>
+            <option value="44 - عين الدفلى">44 - عين الدفلى</option>
+            <option value="45 - النعامة">45 - النعامة</option>
+            <option value="46 - عين تموشنت">46 - عين تموشنت</option>
+            <option value="47 - غرداية">47 - غرداية</option>
+            <option value="48 - غليزان">48 - غليزان</option>
+            <option value="49 - تيميمون">49 - تيميمون</option>
+            <option value="50 - برج باجي مختار">50 - برج باجي مختار</option>
+            <option value="51 - أولاد جلال">51 - أولاد جلال</option>
+            <option value="52 - بني عباس">52 - بني عباس</option>
+            <option value="53 - عين صالح">53 - عين صالح</option>
+            <option value="54 - عين قزام">54 - عين قزام</option>
+            <option value="55 - تقرت">55 - تقرت</option>
+            <option value="56 - جانت">56 - جانت</option>
+            <option value="57 - المغير">57 - المغير</option>
+            <option value="58 - المنيعة">58 - المنيعة</option>
+          </select>
         </div>
 
         <div class="form-row">
           <label class="form-label" for="commune">🏠 البلدية:</label>
-          <input class="form-input" type="text" id="commune" required />
+          <input class="form-input" type="text" id="commune" placeholder="اسم البلدية" required />
         </div>
 
         <button type="submit" class="submit-btn" id="submitBtn">إرسال الطلب 💌</button>
       </form>
 
-      <div id="statusMsg" class="status-msg"></div>
+      <div id="confirmationCard" class="confirmation-box"></div>
     </section>
 
     <footer>
@@ -362,50 +425,5 @@
       </div>
     </footer>
   </main>
-
-  <script>
-    const SUPABASE_URL = 'https://jujaxqllxfeifrcfepek.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_fvzcS10l3cZqTSARnWbWSg_2S4JDXbt';
-
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    async function submitOrderToSupabase(event) {
-      event.preventDefault();
-
-      const btn = document.getElementById('submitBtn');
-      const statusEl = document.getElementById('statusMsg');
-
-      const orderData = {
-        customer_name: document.getElementById('customerName').value.trim(),
-        customer_phone: document.getElementById('customerPhone').value.trim(),
-        product_name: document.getElementById('productName').value.trim(),
-        quantity: parseInt(document.getElementById('quantity').value, 10) || 1,
-        notes: document.getElementById('notes').value.trim() || null,
-        wilaya: document.getElementById('wilaya').value.trim(),
-        commune: document.getElementById('commune').value.trim()
-      };
-
-      btn.disabled = true;
-      btn.textContent = 'جاري إرسال الطلب...';
-      statusEl.className = 'status-msg';
-      statusEl.style.display = 'none';
-
-      const { error } = await supabaseClient
-        .from('orders')
-        .insert([orderData]);
-
-      btn.disabled = false;
-      btn.textContent = 'إرسال الطلب 💌';
-
-      if (error) {
-        statusEl.textContent = `حدث خطأ أثناء حفظ الطلب: ${error.message}`;
-        statusEl.className = 'status-msg status-error';
-      } else {
-        statusEl.textContent = 'تم تسجيل طلبك بنجاح! شكراً لاختياركم Fahines ♡';
-        statusEl.className = 'status-msg status-success';
-        document.getElementById('orderForm').reset();
-      }
-    }
-  </script>
 </body>
 </html>
