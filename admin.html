@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin-guard.js"></script>
 
   <style>
     :root {
@@ -21,7 +22,7 @@
       --danger: #d6336c;
       --text-main: #332228;
       --text-muted: #7a5c66;
-    } 
+    }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -111,6 +112,29 @@
       border-color: var(--pink-accent);
     }
 
+    .preview-box {
+      display: none;
+      margin-top: 8px;
+      border: 1.5px dashed var(--pink-border);
+      border-radius: 16px;
+      padding: 8px;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    .preview-box.active {
+      display: block;
+    }
+
+    .preview-img {
+      max-width: 220px;
+      max-height: 220px;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      display: inline-block;
+    }
+
     .btn {
       background: var(--pink-accent);
       color: #ffffff;
@@ -195,11 +219,28 @@
       background: transparent;
     }
 
+    .prod-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
     .prod-cat {
       font-size: 11.5px;
       font-weight: 800;
       color: var(--pink-dark);
       background: var(--pink-soft);
+      padding: 2px 9px;
+      border-radius: 20px;
+      width: fit-content;
+    }
+
+    .prod-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--pink-pill);
       padding: 2px 9px;
       border-radius: 20px;
       width: fit-content;
@@ -234,6 +275,8 @@
       <div class="nav-links">
         <a class="nav-link" href="index.html">واجهة الزبون</a>
         <a class="nav-link" href="orders.html">الطلبيات</a>
+        <button type="button" class="nav-link" onclick="window.fahinesLockAdmin()">🔒 قفل</button>
+
       </div>
     </div>
 
@@ -266,6 +309,16 @@
           <option value="">اختر الفرع / التصنيف...</option>
         </select>
 
+        <input type="text" id="productPriceInput" class="input" placeholder="السعر (اختياري، مثال: 1800 دج)" />
+
+        <select id="productAvailabilitySelect" class="select" aria-label="حالة التوفر">
+          <option value="متوفر">متوفر</option>
+          <option value="حسب الطلب">حسب الطلب</option>
+          <option value="نفذت الكمية">نفذت الكمية</option>
+        </select>
+
+        <input type="number" id="productSortOrderInput" class="input full-col" placeholder="أولوية الترتيب (اختياري، رقم أصغر يظهر أولاً مثل 1 أو 2)" />
+
         <textarea id="productDescInput" class="textarea full-col" rows="2" placeholder="وصف مختصر للمنتج أو خيارات التخصيص..."></textarea>
 
         <div class="full-col">
@@ -273,6 +326,9 @@
             صورة المنتج (تُرفع إلى Supabase Storage):
           </label>
           <input type="file" id="productImageInput" class="input" accept="image/*" />
+          <div class="preview-box" id="imagePreviewBox">
+            <img id="imagePreviewImg" class="preview-img" alt="معاينة صورة المنتج" />
+          </div>
         </div>
 
         <div class="full-col" style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -310,6 +366,18 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function updateImagePreview(url = '') {
+      const box = document.getElementById('imagePreviewBox');
+      const img = document.getElementById('imagePreviewImg');
+      if (url) {
+        img.src = url;
+        box.classList.add('active');
+      } else {
+        img.removeAttribute('src');
+        box.classList.remove('active');
+      }
     }
 
     async function loadBranches() {
@@ -392,6 +460,10 @@
     }
 
     async function deleteBranch(id) {
+      const found = branchesCache.find(b => b.id === id);
+      const label = found ? ` "${found.name}"` : '';
+      if (!window.confirm(`هل أنت متأكد من حذف الفرع${label}؟`)) return;
+
       const { error } = await supabaseClient.from('branches').delete().eq('id', id);
       if (error) {
         showToast(`تعذر حذف الفرع: ${error.message}`, true);
@@ -415,6 +487,22 @@
       return data?.publicUrl || null;
     }
 
+    function sortProductsList(items) {
+      return [...items].sort((a, b) => {
+        const aHasOrder = a.sort_order !== null && a.sort_order !== undefined && a.sort_order !== '';
+        const bHasOrder = b.sort_order !== null && b.sort_order !== undefined && b.sort_order !== '';
+        if (aHasOrder && bHasOrder) {
+          const diff = Number(a.sort_order) - Number(b.sort_order);
+          if (diff !== 0) return diff;
+        } else if (aHasOrder) {
+          return -1;
+        } else if (bHasOrder) {
+          return 1;
+        }
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      });
+    }
+
     async function loadProducts() {
       const { data, error } = await supabaseClient
         .from('products')
@@ -426,7 +514,7 @@
         return;
       }
 
-      productsCache = data || [];
+      productsCache = sortProductsList(data || []);
       renderProducts();
     }
 
@@ -437,18 +525,30 @@
         return;
       }
 
-      container.innerHTML = productsCache.map(p => `
-        <article class="prod-card">
-          ${p.image_url ? `<img class="prod-img" src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" />` : ''}
-          <span class="prod-cat">${escapeHtml(p.category_name)}</span>
-          <h3 class="prod-title">${escapeHtml(p.title)}</h3>
-          <p class="prod-desc">${escapeHtml(p.description || '')}</p>
-          <div class="prod-actions">
-            <button type="button" class="btn btn-secondary" style="flex:1;" onclick="startEditProduct('${p.id}')">تعديل</button>
-            <button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteProduct('${p.id}')">حذف</button>
-          </div>
-        </article>
-      `).join('');
+      container.innerHTML = productsCache.map(p => {
+        const metaParts = [];
+        if (p.price) metaParts.push(`السعر: ${p.price}`);
+        if (p.availability) metaParts.push(p.availability);
+        if (p.sort_order !== null && p.sort_order !== undefined && p.sort_order !== '') {
+          metaParts.push(`ترتيب: ${p.sort_order}`);
+        }
+
+        return `
+          <article class="prod-card">
+            ${p.image_url ? `<img class="prod-img" src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" />` : ''}
+            <div class="prod-badges">
+              <span class="prod-cat">${escapeHtml(p.category_name)}</span>
+              ${metaParts.map(m => `<span class="prod-meta">${escapeHtml(m)}</span>`).join('')}
+            </div>
+            <h3 class="prod-title">${escapeHtml(p.title)}</h3>
+            <p class="prod-desc">${escapeHtml(p.description || '')}</p>
+            <div class="prod-actions">
+              <button type="button" class="btn btn-secondary" style="flex:1;" onclick="startEditProduct('${p.id}')">تعديل</button>
+              <button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteProduct('${p.id}')">حذف</button>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     function startEditProduct(id) {
@@ -457,9 +557,15 @@
 
       document.getElementById('editingProductId').value = p.id;
       document.getElementById('existingImageUrl').value = p.image_url || '';
-      document.getElementById('productTitleInput').value = p.title;
-      document.getElementById('productBranchSelect').value = p.category_name;
+      document.getElementById('productTitleInput').value = p.title || '';
+      document.getElementById('productBranchSelect').value = p.category_name || '';
+      document.getElementById('productPriceInput').value = p.price || '';
+      document.getElementById('productAvailabilitySelect').value = p.availability || 'متوفر';
+      document.getElementById('productSortOrderInput').value =
+        p.sort_order !== null && p.sort_order !== undefined ? p.sort_order : '';
       document.getElementById('productDescInput').value = p.description || '';
+      updateImagePreview(p.image_url || '');
+
       document.getElementById('productFormTitle').textContent = 'تعديل المنتج المحدد';
       document.getElementById('saveProductBtn').textContent = 'حفظ التعديلات';
       document.getElementById('productTitleInput').focus();
@@ -469,9 +575,24 @@
       document.getElementById('productForm').reset();
       document.getElementById('editingProductId').value = '';
       document.getElementById('existingImageUrl').value = '';
+      document.getElementById('productAvailabilitySelect').value = 'متوفر';
+      updateImagePreview('');
       document.getElementById('productFormTitle').textContent = 'إضافة منتج جديد وتصنيفه';
       document.getElementById('saveProductBtn').textContent = 'حفظ المنتج';
     }
+
+    document.getElementById('productImageInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+      if (!file) {
+        updateImagePreview(document.getElementById('existingImageUrl').value || '');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        updateImagePreview(String(reader.result || ''));
+      };
+      reader.readAsDataURL(file);
+    });
 
     async function saveProduct(e) {
       e.preventDefault();
@@ -481,6 +602,10 @@
       const category_name = categorySelect.value.trim();
       const selectedOption = categorySelect.options[categorySelect.selectedIndex];
       const branch_id = selectedOption ? (selectedOption.getAttribute('data-id') || null) : null;
+      const price = document.getElementById('productPriceInput').value.trim() || null;
+      const availability = document.getElementById('productAvailabilitySelect').value || 'متوفر';
+      const sortRaw = document.getElementById('productSortOrderInput').value.trim();
+      const sort_order = sortRaw !== '' ? Number(sortRaw) : null;
       const description = document.getElementById('productDescInput').value.trim() || null;
       const fileInput = document.getElementById('productImageInput');
       const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
@@ -502,7 +627,7 @@
         }
       }
 
-      const payload = { title, category_name, branch_id, description, image_url };
+      const payload = { title, category_name, branch_id, price, availability, sort_order, description, image_url };
       const res = id
         ? await supabaseClient.from('products').update(payload).eq('id', id)
         : await supabaseClient.from('products').insert([payload]);
@@ -521,6 +646,10 @@
     }
 
     async function deleteProduct(id) {
+      const found = productsCache.find(p => p.id === id);
+      const label = found ? ` "${found.title}"` : '';
+      if (!window.confirm(`هل أنت متأكد من حذف المنتج${label} نهائياً؟`)) return;
+
       const { error } = await supabaseClient.from('products').delete().eq('id', id);
       if (error) {
         showToast(`تعذر حذف المنتج: ${error.message}`, true);

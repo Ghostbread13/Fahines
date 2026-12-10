@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin-guard.js"></script>
 
   <style>
     :root {
@@ -102,6 +103,39 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .top-actions-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .stats-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: var(--pink-soft);
+      border: 1.5px solid var(--pink-border);
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      transition: 0.2s;
+    }
+
+    .stat-chip.active,
+    .stat-chip:hover {
+      background: var(--pink-accent);
+      color: #ffffff;
+      border-color: var(--pink-accent);
     }
 
     .btn {
@@ -398,15 +432,22 @@
       <h1 class="brand-title">FAHINES DESIGN</h1>
       <div class="pill-title">متابعة وتنظيم الطلبيات 📋</div>
       <div class="nav-row">
+        <a class="btn btn-soft" href="index.html">واجهة الزبون</a>
         <a class="btn btn-soft" href="admin.html">إدارة الفروع والمنتجات</a>
+        <button type="button" class="btn btn-soft" onclick="window.fahinesLockAdmin && window.fahinesLockAdmin()">🔒 قفل</button>
       </div>
     </header>
 
     <section class="controls-panel">
       <div class="top-bar">
-        <button type="button" class="btn" id="refreshOrdersBtn">🔄 تحديث الطلبيات</button>
+        <div class="top-actions-group">
+          <button type="button" class="btn" id="refreshOrdersBtn">🔄 تحديث الطلبيات</button>
+          <button type="button" class="btn btn-soft" id="openAddOrderBtn">➕ إضافة طلبية يدوياً</button>
+        </div>
         <div class="count-badge" id="ordersCount">المعروض: 0</div>
       </div>
+
+      <div class="stats-strip" id="statusStats"></div>
 
       <div class="filters-row">
         <input
@@ -431,6 +472,70 @@
     </section>
   </main>
 
+  <!-- نافذة إضافة طلبية يدوياً -->
+  <div class="modal-backdrop" id="addOrderModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2 class="modal-title" id="addModalTitle">إضافة طلبية يدوياً</h2>
+        <button type="button" class="close-modal-btn" id="closeAddModalBtn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <form id="addOrderForm">
+        <div class="form-field">
+          <label class="form-label" for="addCustomerName">اسم الزبون</label>
+          <input class="form-input" type="text" id="addCustomerName" placeholder="الاسم الكامل" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="addCustomerPhone">رقم الهاتف</label>
+          <input class="form-input" type="tel" id="addCustomerPhone" placeholder="مثال: 0550123456" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="addProductName">المنتج / العمل</label>
+          <input class="form-input" type="text" id="addProductName" placeholder="اسم المنتج أو العمل" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="addQuantity">الكمية</label>
+          <input class="form-input" type="number" id="addQuantity" min="1" max="100000" value="1" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="addStatus">حالة الطلبية</label>
+          <select class="form-input" id="addStatus">
+            <option value="جديد">جديد</option>
+            <option value="تم التواصل">تم التواصل</option>
+            <option value="قيد التنفيذ">قيد التنفيذ</option>
+            <option value="مكتمل">مكتمل</option>
+            <option value="ملغى">ملغى</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="addWilaya">الولاية</label>
+          <input class="form-input" type="text" id="addWilaya" placeholder="مثال: 42 - تيبازة" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="addCommune">البلدية</label>
+          <input class="form-input" type="text" id="addCommune" placeholder="اسم البلدية" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="addNotes">تفاصيل التخصيص / الملاحظات</label>
+          <input class="form-input" type="text" id="addNotes" placeholder="ملاحظات أو مصدر الطلب (إنستغرام، فيسبوك...)" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="cancelAddBtn">إلغاء</button>
+          <button type="submit" class="btn" id="saveAddBtn">حفظ الطلبية</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل بيانات الطلبية -->
   <div class="modal-backdrop" id="editOrderModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
     <div class="modal-card">
       <div class="modal-top">
@@ -459,6 +564,17 @@
         <div class="form-field">
           <label class="form-label" for="editQuantity">الكمية</label>
           <input class="form-input" type="number" id="editQuantity" min="1" max="100000" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="editStatus">حالة الطلبية</label>
+          <select class="form-input" id="editStatus">
+            <option value="جديد">جديد</option>
+            <option value="تم التواصل">تم التواصل</option>
+            <option value="قيد التنفيذ">قيد التنفيذ</option>
+            <option value="مكتمل">مكتمل</option>
+            <option value="ملغى">ملغى</option>
+          </select>
         </div>
 
         <div class="form-field">
@@ -514,6 +630,33 @@
         .replace(/"/g, '&quot;');
     }
 
+    function copyTextToClipboard(text, successMessage) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMessage);
+        }).catch(() => {
+          showToast('تعذر النسخ تلقائياً');
+        });
+      } else {
+        showToast('تعذر النسخ في هذا المتصفح');
+      }
+    }
+
+    function renderStats() {
+      const strip = document.getElementById('statusStats');
+      const currentFilter = document.getElementById('statusFilter').value;
+
+      const allChip = `<button type="button" class="stat-chip ${currentFilter === 'الكل' ? 'active' : ''}" data-status="الكل">الكل: ${allOrders.length}</button>`;
+      const statusChips = STATUS_OPTIONS.map(st => {
+        const count = allOrders.filter(o => (o.status || 'جديد') === st).length;
+        const activeClass = currentFilter === st ? 'active' : '';
+        return `<button type="button" class="stat-chip ${activeClass}" data-status="${escapeHtml(st)}">${escapeHtml(st)}: ${count}</button>`;
+      }).join('');
+
+      strip.innerHTML = allChip + statusChips;
+    }
+
     async function loadOrders() {
       const listEl = document.getElementById('ordersList');
       listEl.innerHTML = '<div class="empty-msg">جاري تحميل الطلبيات...</div>';
@@ -529,6 +672,7 @@
       }
 
       allOrders = data || [];
+      renderStats();
       renderOrders();
     }
 
@@ -593,6 +737,7 @@
 
             <div class="order-actions">
               <div class="action-group">
+                <button type="button" class="btn btn-soft copy-order-btn" data-order-id="${escapeHtml(String(order.id))}">📄 نسخ الطلبية</button>
                 <button type="button" class="btn btn-soft copy-phone-btn" data-phone="${escapeHtml(order.customer_phone || '')}">📋 نسخ الرقم</button>
                 ${cleanPhone ? `<a class="btn btn-soft" href="tel:${escapeHtml(cleanPhone)}">📞 اتصال</a>` : ''}
                 <button type="button" class="btn btn-soft edit-order-btn" data-order-id="${escapeHtml(String(order.id))}">✏️ تعديل</button>
@@ -612,17 +757,74 @@
       }).join('');
     }
 
-    function copyPhone(phone) {
-      if (!phone) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(phone).then(() => {
-          showToast('تم نسخ رقم الهاتف 📋');
-        }).catch(() => {
-          showToast('تعذر النسخ تلقائياً');
-        });
-      } else {
-        showToast('تعذر النسخ في هذا المتصفح');
+    function openAddOrderModal() {
+      document.getElementById('addOrderForm').reset();
+      document.getElementById('addQuantity').value = 1;
+      document.getElementById('addStatus').value = 'جديد';
+      document.getElementById('addOrderModal').classList.add('open');
+      document.getElementById('addCustomerName').focus();
+    }
+
+    function closeAddOrderModal() {
+      document.getElementById('addOrderModal').classList.remove('open');
+    }
+
+    async function saveManualOrder(e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveAddBtn');
+      saveBtn.disabled = true;
+
+      const qtyVal = parseInt(document.getElementById('addQuantity').value, 10);
+      const newOrderPayload = {
+        customer_name: document.getElementById('addCustomerName').value.trim(),
+        customer_phone: document.getElementById('addCustomerPhone').value.trim(),
+        product_name: document.getElementById('addProductName').value.trim(),
+        quantity: Number.isFinite(qtyVal) && qtyVal > 0 ? qtyVal : 1,
+        status: document.getElementById('addStatus').value || 'جديد',
+        wilaya: document.getElementById('addWilaya').value.trim(),
+        commune: document.getElementById('addCommune').value.trim(),
+        notes: document.getElementById('addNotes').value.trim() || null
+      };
+
+      const { data, error } = await supabaseClient
+        .from('orders')
+        .insert([newOrderPayload])
+        .select('*');
+
+      saveBtn.disabled = false;
+
+      if (error) {
+        showToast(`تعذر إضافة الطلبية: ${error.message}`);
+        return;
       }
+
+      const insertedOrder = (data && data[0])
+        ? data[0]
+        : { ...newOrderPayload, id: `tmp-${Date.now()}`, created_at: new Date().toISOString() };
+
+      allOrders = [insertedOrder, ...allOrders];
+      closeAddOrderModal();
+      renderStats();
+      renderOrders();
+      showToast('تمت إضافة الطلبية يدوياً بنجاح');
+    }
+
+    function copyFullOrder(orderId) {
+      const order = allOrders.find(item => String(item.id) === String(orderId));
+      if (!order) return;
+
+      const summary = [
+        'طلب جديد - FAHINES DESIGN',
+        `الزبون: ${order.customer_name || ''}`,
+        `الهاتف: ${order.customer_phone || ''}`,
+        `المنتج: ${order.product_name || ''}`,
+        `الكمية: ${order.quantity || 1}`,
+        `العنوان: ${order.wilaya || ''} - ${order.commune || ''}`,
+        `الحالة: ${order.status || 'جديد'}`,
+        `ملاحظات: ${order.notes || 'لا توجد'}`
+      ].join('\n');
+
+      copyTextToClipboard(summary, 'تم نسخ تفاصيل الطلبية كاملة 📄');
     }
 
     function openEditOrderModal(orderId) {
@@ -634,6 +836,7 @@
       document.getElementById('editCustomerPhone').value = order.customer_phone || '';
       document.getElementById('editProductName').value = order.product_name || '';
       document.getElementById('editQuantity').value = order.quantity || 1;
+      document.getElementById('editStatus').value = order.status || 'جديد';
       document.getElementById('editWilaya').value = order.wilaya || '';
       document.getElementById('editCommune').value = order.commune || '';
       document.getElementById('editNotes').value = order.notes || '';
@@ -657,6 +860,7 @@
         customer_phone: document.getElementById('editCustomerPhone').value.trim(),
         product_name: document.getElementById('editProductName').value.trim(),
         quantity: Number(document.getElementById('editQuantity').value) || 1,
+        status: document.getElementById('editStatus').value || 'جديد',
         wilaya: document.getElementById('editWilaya').value.trim(),
         commune: document.getElementById('editCommune').value.trim(),
         notes: document.getElementById('editNotes').value.trim() || null
@@ -678,11 +882,14 @@
         String(item.id) === String(orderId) ? { ...item, ...updatedFields } : item
       );
       closeEditOrderModal();
+      renderStats();
       renderOrders();
       showToast('تم حفظ تعديلات الطلبية بنجاح');
     }
 
     async function deleteOrder(orderId) {
+      if (!window.confirm('هل أنت متأكد من حذف هذه الطلبية نهائياً؟')) return;
+
       const { error } = await supabaseClient
         .from('orders')
         .delete()
@@ -694,6 +901,7 @@
       }
 
       allOrders = allOrders.filter(item => String(item.id) !== String(orderId));
+      renderStats();
       renderOrders();
       showToast('تم حذف الطلبية');
     }
@@ -712,13 +920,35 @@
       allOrders = allOrders.map(item =>
         String(item.id) === String(orderId) ? { ...item, status: newStatus } : item
       );
+      renderStats();
       renderOrders();
       showToast(`تم تحديث الحالة إلى: ${newStatus}`);
     }
 
     document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrders);
+    document.getElementById('openAddOrderBtn').addEventListener('click', openAddOrderModal);
+    document.getElementById('closeAddModalBtn').addEventListener('click', closeAddOrderModal);
+    document.getElementById('cancelAddBtn').addEventListener('click', closeAddOrderModal);
+    document.getElementById('addOrderForm').addEventListener('submit', saveManualOrder);
+
+    const addModalEl = document.getElementById('addOrderModal');
+    addModalEl.addEventListener('click', (e) => {
+      if (e.target === addModalEl) closeAddOrderModal();
+    });
+
     document.getElementById('searchInput').addEventListener('input', renderOrders);
-    document.getElementById('statusFilter').addEventListener('change', renderOrders);
+    document.getElementById('statusFilter').addEventListener('change', () => {
+      renderStats();
+      renderOrders();
+    });
+
+    document.getElementById('statusStats').addEventListener('click', (e) => {
+      const chip = e.target.closest('.stat-chip');
+      if (!chip) return;
+      document.getElementById('statusFilter').value = chip.dataset.status || 'الكل';
+      renderStats();
+      renderOrders();
+    });
 
     document.getElementById('closeEditModalBtn').addEventListener('click', closeEditOrderModal);
     document.getElementById('cancelEditBtn').addEventListener('click', closeEditOrderModal);
@@ -731,9 +961,15 @@
 
     const ordersListEl = document.getElementById('ordersList');
     ordersListEl.addEventListener('click', (e) => {
-      const copyBtn = e.target.closest('.copy-phone-btn');
-      if (copyBtn) {
-        copyPhone(copyBtn.dataset.phone || '');
+      const copyOrderBtn = e.target.closest('.copy-order-btn');
+      if (copyOrderBtn) {
+        copyFullOrder(copyOrderBtn.dataset.orderId);
+        return;
+      }
+
+      const copyPhoneBtn = e.target.closest('.copy-phone-btn');
+      if (copyPhoneBtn) {
+        copyTextToClipboard(copyPhoneBtn.dataset.phone || '', 'تم نسخ رقم الهاتف 📋');
         return;
       }
 

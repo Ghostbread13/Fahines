@@ -123,12 +123,35 @@
       background: var(--pink-pill);
     }
 
+    .filter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--pink-soft);
+      border: 1.5px solid var(--pink-border);
+      border-radius: 50px;
+      padding: 9px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-box:focus {
+      background: #ffffff;
+      border-color: var(--pink-accent);
+    }
+
     .tabs-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
+      padding-bottom: 4px;
       scrollbar-width: none;
     }
     .tabs-bar::-webkit-scrollbar { display: none; }
@@ -199,9 +222,16 @@
       padding: 11px 12px 13px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       flex: 1;
       justify-content: space-between;
+    }
+
+    .work-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .work-cat {
@@ -209,6 +239,17 @@
       font-weight: 800;
       color: var(--pink-dark);
       background: var(--pink-pill);
+      padding: 2px 9px;
+      border-radius: 20px;
+      width: fit-content;
+    }
+
+    .work-meta-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
       padding: 2px 9px;
       border-radius: 20px;
       width: fit-content;
@@ -318,6 +359,51 @@
 
     .form-input:focus { background: #ffffff; border-color: var(--pink-accent); }
 
+    .commune-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    .commune-suggestions {
+      display: none;
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1.5px solid var(--pink-accent);
+      border-radius: 14px;
+      max-height: 128px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 8px 18px rgba(229, 122, 158, 0.16);
+    }
+
+    .commune-suggestions.open {
+      display: block;
+    }
+
+    .commune-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: right;
+      padding: 6px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: block;
+    }
+
+    .commune-option:hover,
+    .commune-option:focus {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      outline: none;
+    }
+
     .submit-btn {
       width: 100%;
       margin-top: 14px;
@@ -377,6 +463,17 @@
 
     .copy-go-btn:hover { background: var(--pink-dark); }
 
+    .copy-only-btn {
+      background: #ffffff;
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-accent);
+    }
+
+    .copy-only-btn:hover {
+      background: var(--pink-pill);
+      color: var(--pink-dark);
+    }
+
     .new-order-btn {
       margin-top: 10px;
       background: #ffffff;
@@ -435,7 +532,17 @@
       </div>
     </header>
 
-    <div class="tabs-bar" id="categoryTabs"></div>
+    <div class="filter-toolbar">
+      <input
+        type="search"
+        id="catalogSearchInput"
+        class="search-box"
+        placeholder="ابحث عن منتج أو تصميم بالاسم أو الوصف..."
+        aria-label="بحث في المنتجات"
+      />
+      <div class="tabs-bar" id="categoryTabs"></div>
+    </div>
+
     <section class="catalog-grid" id="catalogGrid">
       <div class="status-note">جاري تحميل المنتجات...</div>
     </section>
@@ -486,70 +593,95 @@
           <label class="form-label" for="wilaya">📍 الولاية:</label>
           <select class="form-input" id="wilaya" required>
             <option value="">اختر الولاية...</option>
-            <option value="01 - أدرار">01 - أدرار</option>
-            <option value="02 - الشلف">02 - الشلف</option>
-            <option value="03 - الأغواط">03 - الأغواط</option>
-            <option value="04 - أم البواقي">04 - أم البواقي</option>
-            <option value="05 - باتنة">05 - باتنة</option>
-            <option value="06 - بجاية">06 - بجاية</option>
-            <option value="07 - بسكرة">07 - بسكرة</option>
-            <option value="08 - بشار">08 - بشار</option>
-            <option value="09 - البليدة">09 - البليدة</option>
-            <option value="10 - البويرة">10 - البويرة</option>
-            <option value="11 - تمنراست">11 - تمنراست</option>
-            <option value="12 - تبسة">12 - تبسة</option>
-            <option value="13 - تلمسان">13 - تلمسان</option>
-            <option value="14 - تيارت">14 - تيارت</option>
-            <option value="15 - تيزي وزو">15 - تيزي وزو</option>
-            <option value="16 - الجزائر">16 - الجزائر</option>
-            <option value="17 - الجلفة">17 - الجلفة</option>
-            <option value="18 - جيجل">18 - جيجل</option>
-            <option value="19 - سطيف">19 - سطيف</option>
-            <option value="20 - سعيدة">20 - سعيدة</option>
-            <option value="21 - سكيكدة">21 - سكيكدة</option>
-            <option value="22 - سيدي بلعباس">22 - سيدي بلعباس</option>
-            <option value="23 - عنابة">23 - عنابة</option>
-            <option value="24 - قالمة">24 - قالمة</option>
-            <option value="25 - قسنطينة">25 - قسنطينة</option>
-            <option value="26 - المدية">26 - المدية</option>
-            <option value="27 - مستغانم">27 - مستغانم</option>
-            <option value="28 - المسيلة">28 - المسيلة</option>
-            <option value="29 - معسكر">29 - معسكر</option>
-            <option value="30 - ورقلة">30 - ورقلة</option>
-            <option value="31 - وهران">31 - وهران</option>
-            <option value="32 - البيض">32 - البيض</option>
-            <option value="33 - إليزي">33 - إليزي</option>
-            <option value="34 - برج بوعريريج">34 - برج بوعريريج</option>
-            <option value="35 - بومرداس">35 - بومرداس</option>
-            <option value="36 - الطارف">36 - الطارف</option>
-            <option value="37 - تندوف">37 - تندوف</option>
-            <option value="38 - تيسمسيلت">38 - تيسمسيلت</option>
-            <option value="39 - الوادي">39 - الوادي</option>
-            <option value="40 - خنشلة">40 - خنشلة</option>
-            <option value="41 - سوق أهراس">41 - سوق أهراس</option>
-            <option value="42 - تيبازة">42 - تيبازة</option>
-            <option value="43 - ميلة">43 - ميلة</option>
-            <option value="44 - عين الدفلى">44 - عين الدفلى</option>
-            <option value="45 - النعامة">45 - النعامة</option>
-            <option value="46 - عين تموشنت">46 - عين تموشنت</option>
-            <option value="47 - غرداية">47 - غرداية</option>
-            <option value="48 - غليزان">48 - غليزان</option>
-            <option value="49 - تيميمون">49 - تيميمون</option>
-            <option value="50 - برج باجي مختار">50 - برج باجي مختار</option>
-            <option value="51 - أولاد جلال">51 - أولاد جلال</option>
-            <option value="52 - بني عباس">52 - بني عباس</option>
-            <option value="53 - عين صالح">53 - عين صالح</option>
-            <option value="54 - عين قزام">54 - عين قزام</option>
-            <option value="55 - تقرت">55 - تقرت</option>
-            <option value="56 - جانت">56 - جانت</option>
-            <option value="57 - المغير">57 - المغير</option>
-            <option value="58 - المنيعة">58 - المنيعة</option>
+            <option value="01 - أدرار" data-code="1">01 - أدرار</option>
+            <option value="02 - الشلف" data-code="2">02 - الشلف</option>
+            <option value="03 - الأغواط" data-code="3">03 - الأغواط</option>
+            <option value="04 - أم البواقي" data-code="4">04 - أم البواقي</option>
+            <option value="05 - باتنة" data-code="5">05 - باتنة</option>
+            <option value="06 - بجاية" data-code="6">06 - بجاية</option>
+            <option value="07 - بسكرة" data-code="7">07 - بسكرة</option>
+            <option value="08 - بشار" data-code="8">08 - بشار</option>
+            <option value="09 - البليدة" data-code="9">09 - البليدة</option>
+            <option value="10 - البويرة" data-code="10">10 - البويرة</option>
+            <option value="11 - تمنراست" data-code="11">11 - تمنراست</option>
+            <option value="12 - تبسة" data-code="12">12 - تبسة</option>
+            <option value="13 - تلمسان" data-code="13">13 - تلمسان</option>
+            <option value="14 - تيارت" data-code="14">14 - تيارت</option>
+            <option value="15 - تيزي وزو" data-code="15">15 - تيزي وزو</option>
+            <option value="16 - الجزائر" data-code="16">16 - الجزائر</option>
+            <option value="17 - الجلفة" data-code="17">17 - الجلفة</option>
+            <option value="18 - جيجل" data-code="18">18 - جيجل</option>
+            <option value="19 - سطيف" data-code="19">19 - سطيف</option>
+            <option value="20 - سعيدة" data-code="20">20 - سعيدة</option>
+            <option value="21 - سكيكدة" data-code="21">21 - سكيكدة</option>
+            <option value="22 - سيدي بلعباس" data-code="22">22 - سيدي بلعباس</option>
+            <option value="23 - عنابة" data-code="23">23 - عنابة</option>
+            <option value="24 - قالمة" data-code="24">24 - قالمة</option>
+            <option value="25 - قسنطينة" data-code="25">25 - قسنطينة</option>
+            <option value="26 - المدية" data-code="26">26 - المدية</option>
+            <option value="27 - مستغانم" data-code="27">27 - مستغانم</option>
+            <option value="28 - المسيلة" data-code="28">28 - المسيلة</option>
+            <option value="29 - معسكر" data-code="29">29 - معسكر</option>
+            <option value="30 - ورقلة" data-code="30">30 - ورقلة</option>
+            <option value="31 - وهران" data-code="31">31 - وهران</option>
+            <option value="32 - البيض" data-code="32">32 - البيض</option>
+            <option value="33 - إليزي" data-code="33">33 - إليزي</option>
+            <option value="34 - برج بوعريريج" data-code="34">34 - برج بوعريريج</option>
+            <option value="35 - بومرداس" data-code="35">35 - بومرداس</option>
+            <option value="36 - الطارف" data-code="36">36 - الطارف</option>
+            <option value="37 - تندوف" data-code="37">37 - تندوف</option>
+            <option value="38 - تيسمسيلت" data-code="38">38 - تيسمسيلت</option>
+            <option value="39 - الوادي" data-code="39">39 - الوادي</option>
+            <option value="40 - خنشلة" data-code="40">40 - خنشلة</option>
+            <option value="41 - سوق أهراس" data-code="41">41 - سوق أهراس</option>
+            <option value="42 - تيبازة" data-code="42">42 - تيبازة</option>
+            <option value="43 - ميلة" data-code="43">43 - ميلة</option>
+            <option value="44 - عين الدفلى" data-code="44">44 - عين الدفلى</option>
+            <option value="45 - النعامة" data-code="45">45 - النعامة</option>
+            <option value="46 - عين تموشنت" data-code="46">46 - عين تموشنت</option>
+            <option value="47 - غرداية" data-code="47">47 - غرداية</option>
+            <option value="48 - غليزان" data-code="48">48 - غليزان</option>
+            <option value="49 - تيميمون" data-code="49">49 - تيميمون</option>
+            <option value="50 - برج باجي مختار" data-code="50">50 - برج باجي مختار</option>
+            <option value="51 - أولاد جلال" data-code="51">51 - أولاد جلال</option>
+            <option value="52 - بني عباس" data-code="52">52 - بني عباس</option>
+            <option value="53 - عين صالح" data-code="53">53 - عين صالح</option>
+            <option value="54 - عين قزام" data-code="54">54 - عين قزام</option>
+            <option value="55 - تقرت" data-code="55">55 - تقرت</option>
+            <option value="56 - جانت" data-code="56">56 - جانت</option>
+            <option value="57 - المغير" data-code="57">57 - المغير</option>
+            <option value="58 - المنيعة" data-code="58">58 - المنيعة</option>
+            <option value="59 - آفلو" data-code="59">59 - آفلو</option>
+            <option value="60 - بريكة" data-code="60">60 - بريكة</option>
+            <option value="61 - القنطرة" data-code="61">61 - القنطرة</option>
+            <option value="62 - بئر العاتر" data-code="62">62 - بئر العاتر</option>
+            <option value="63 - العريشة" data-code="63">63 - العريشة</option>
+            <option value="64 - قصر الشلالة" data-code="64">64 - قصر الشلالة</option>
+            <option value="65 - عين وسارة" data-code="65">65 - عين وسارة</option>
+            <option value="66 - مسعد" data-code="66">66 - مسعد</option>
+            <option value="67 - قصر البخاري" data-code="67">67 - قصر البخاري</option>
+            <option value="68 - بوسعادة" data-code="68">68 - بوسعادة</option>
+            <option value="69 - الأبيض سيدي الشيخ" data-code="69">69 - الأبيض سيدي الشيخ</option>
           </select>
         </div>
 
         <div class="form-row">
           <label class="form-label" for="commune">🏠 البلدية:</label>
-          <input class="form-input" type="text" id="commune" placeholder="اسم البلدية" required />
+          <div class="commune-wrapper" id="communeWrapper">
+            <input
+              class="form-input"
+              type="text"
+              id="commune"
+              name="commune_field_free"
+              placeholder="اكتب حرفاً لتظهر البلديات..."
+              autocomplete="new-password"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            />
+            <div class="commune-suggestions" id="communeSuggestions" role="listbox"></div>
+          </div>
         </div>
 
         <button type="submit" class="submit-btn" id="submitBtn">تسجيل الطلب 💌</button>
@@ -568,6 +700,9 @@
     let allProducts = [];
     let allBranches = [];
     let activeBranch = 'الكل';
+    let searchQuery = '';
+    let allCommuneNames = [];
+    let communesByWilaya = {};
 
     function escapeText(val) {
       if (val === null || val === undefined) return '';
@@ -578,19 +713,34 @@
         .replace(/"/g, '&quot;');
     }
 
-    function openOrderModal(productTitle = '') {
+    function hideCommuneSuggestions() {
+      const box = document.getElementById('communeSuggestions');
+      if (box) {
+        box.classList.remove('open');
+        box.innerHTML = '';
+      }
+    }
+
+    function openOrderModal(productTitle = '', suggestedNote = '') {
       const modal = document.getElementById('orderModal');
       const form = document.getElementById('orderForm');
       const card = document.getElementById('confirmationCard');
       const productInput = document.getElementById('productName');
+      const notesInput = document.getElementById('notes');
 
       form.style.display = 'block';
       card.style.display = 'none';
       card.className = 'confirmation-box';
       card.innerHTML = '';
+      delete card.dataset.enhanced;
+      hideCommuneSuggestions();
 
       if (productTitle) {
         productInput.value = productTitle;
+      }
+
+      if (suggestedNote && !notesInput.value.trim()) {
+        notesInput.value = suggestedNote;
       }
 
       modal.classList.add('open');
@@ -598,6 +748,7 @@
     }
 
     function closeOrderModal() {
+      hideCommuneSuggestions();
       document.getElementById('orderModal').classList.remove('open');
     }
 
@@ -624,37 +775,76 @@
       }).join('');
     }
 
+    function formatProductMeta(item) {
+      const parts = [];
+      if (item.price !== null && item.price !== undefined && String(item.price).trim() !== '') {
+        parts.push(`السعر: ${item.price}`);
+      }
+      if (item.availability && String(item.availability).trim() !== '') {
+        parts.push(item.availability);
+      }
+      return parts.join(' • ');
+    }
+
     function renderCatalog() {
       const grid = document.getElementById('catalogGrid');
-      const filtered = activeBranch === 'الكل'
-        ? allProducts
-        : allProducts.filter(item => (item.category_name || '').trim() === activeBranch);
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = allProducts.filter(item => {
+        const branchOk = activeBranch === 'الكل' || (item.category_name || '').trim() === activeBranch;
+        if (!branchOk) return false;
+        if (!q) return true;
+
+        const hay = [
+          item.title,
+          item.description,
+          item.category_name,
+          item.availability,
+          item.price
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+
+        return hay.includes(q);
+      });
 
       if (!filtered.length) {
-        grid.innerHTML = '<div class="status-note">لا توجد منتجات في هذا الفرع حالياً. يمكنك إضافة منتجات من صفحة الإدارة أو اختيار "طلب تخصيص جديد".</div>';
+        grid.innerHTML = '<div class="status-note">لا توجد منتجات مطابقة للبحث أو الفرع المختار. يمكنك اختيار "طلب تخصيص جديد".</div>';
         return;
       }
 
-      grid.innerHTML = filtered.map(item => `
-        <article class="work-card">
-          <div class="work-thumb">
-            ${item.image_url
-              ? `<img src="${escapeText(item.image_url)}" alt="${escapeText(item.title)}" onerror="this.style.display='none';" />`
-              : ''
-            }
-          </div>
-          <div class="work-body">
-            <div>
-              <span class="work-cat">${escapeText(item.category_name || 'منتج')}</span>
-              <h2 class="work-title">${escapeText(item.title)}</h2>
-              ${item.description ? `<p class="work-desc">${escapeText(item.description)}</p>` : ''}
+      grid.innerHTML = filtered.map(item => {
+        const meta = formatProductMeta(item);
+        return `
+          <article class="work-card">
+            <div class="work-thumb">
+              ${item.image_url
+                ? `<img src="${escapeText(item.image_url)}" alt="${escapeText(item.title)}" onerror="this.style.display='none';" />`
+                : ''
+              }
             </div>
-            <button type="button" class="select-work-btn" data-product="${escapeText(item.title || '')}">
-              طلب هذا العمل
-            </button>
-          </div>
-        </article>
-      `).join('');
+            <div class="work-body">
+              <div>
+                <div class="work-badges">
+                  <span class="work-cat">${escapeText(item.category_name || 'منتج')}</span>
+                  ${meta ? `<span class="work-meta-badge">${escapeText(meta)}</span>` : ''}
+                </div>
+                <h2 class="work-title">${escapeText(item.title)}</h2>
+                ${item.description ? `<p class="work-desc">${escapeText(item.description)}</p>` : ''}
+              </div>
+              <button
+                type="button"
+                class="select-work-btn"
+                data-product="${escapeText(item.title || '')}"
+                data-meta="${escapeText(meta)}"
+              >
+                طلب هذا العمل
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     async function loadStoreData() {
@@ -675,6 +865,115 @@
       renderCatalog();
     }
 
+    async function loadCommunesDataset() {
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/Kenandarabeh/algeria-wilayas-communes-2026/main/communes.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data)) return;
+
+        const mapByWilaya = {};
+        const globalSet = new Set();
+
+        data.forEach(c => {
+          const name = String(c.ar_name || c.commune_name_ar || c.name_ar || c.name || '').trim();
+          if (!name) return;
+          globalSet.add(name);
+
+          const rawCode = String(c.wilaya_id ?? c.wilaya_code ?? c.code_wilaya ?? '').trim();
+          if (rawCode) {
+            const numCode = String(parseInt(rawCode, 10) || rawCode);
+            const padCode = numCode.padStart(2, '0');
+            if (!mapByWilaya[numCode]) mapByWilaya[numCode] = new Set();
+            if (!mapByWilaya[padCode]) mapByWilaya[padCode] = new Set();
+            mapByWilaya[numCode].add(name);
+            mapByWilaya[padCode].add(name);
+          }
+        });
+
+        communesByWilaya = Object.fromEntries(
+          Object.entries(mapByWilaya).map(([k, set]) => [k, Array.from(set)])
+        );
+        allCommuneNames = Array.from(globalSet);
+      } catch (_) {}
+    }
+
+    function getCandidateCommunes() {
+      const wilayaSelect = document.getElementById('wilaya');
+      const selectedOpt = wilayaSelect ? wilayaSelect.options[wilayaSelect.selectedIndex] : null;
+      const code = selectedOpt ? String(selectedOpt.getAttribute('data-code') || '').trim() : '';
+
+      if (code && communesByWilaya[code] && communesByWilaya[code].length) {
+        return communesByWilaya[code];
+      }
+      return allCommuneNames;
+    }
+
+    function showCommuneSuggestionsForQuery(rawQuery) {
+      const box = document.getElementById('communeSuggestions');
+      const q = String(rawQuery || '').trim().toLowerCase();
+
+      if (!q) {
+        hideCommuneSuggestions();
+        return;
+      }
+
+      const pool = getCandidateCommunes();
+      if (!pool.length) {
+        hideCommuneSuggestions();
+        return;
+      }
+
+      const prefixMatches = pool.filter(name => name.toLowerCase().startsWith(q)).slice(0, 6);
+
+      if (!prefixMatches.length) {
+        hideCommuneSuggestions();
+        return;
+      }
+
+      box.innerHTML = prefixMatches.map(name =>
+        `<button type="button" class="commune-option" data-commune="${escapeText(name)}">${escapeText(name)}</button>`
+      ).join('');
+      box.classList.add('open');
+    }
+
+    document.getElementById('commune').addEventListener('focus', () => {
+      hideCommuneSuggestions();
+    });
+
+    document.getElementById('commune').addEventListener('input', (e) => {
+      showCommuneSuggestionsForQuery(e.target.value);
+    });
+
+    document.getElementById('communeSuggestions').addEventListener('click', (e) => {
+      const optBtn = e.target.closest('.commune-option');
+      if (!optBtn) return;
+      const chosen = optBtn.getAttribute('data-commune') || '';
+      document.getElementById('commune').value = chosen;
+      hideCommuneSuggestions();
+    });
+
+    document.getElementById('wilaya').addEventListener('change', () => {
+      const currentVal = document.getElementById('commune').value.trim();
+      if (currentVal) {
+        showCommuneSuggestionsForQuery(currentVal);
+      } else {
+        hideCommuneSuggestions();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('communeWrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
+        hideCommuneSuggestions();
+      }
+    });
+
+    document.getElementById('catalogSearchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value || '';
+      renderCatalog();
+    });
+
     document.getElementById('customOrderBtn').addEventListener('click', () => {
       openOrderModal('طلب تخصيص حسب الرغبة');
     });
@@ -690,11 +989,12 @@
     document.getElementById('catalogGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('.select-work-btn');
       if (!btn) return;
-      openOrderModal(btn.dataset.product || '');
+      openOrderModal(btn.dataset.product || '', btn.dataset.meta || '');
     });
 
     document.getElementById('orderForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      hideCommuneSuggestions();
       if (typeof window.submitOrderToSupabase === 'function') {
         await window.submitOrderToSupabase(e);
         return;
@@ -704,11 +1004,12 @@
       const card = document.getElementById('confirmationCard');
       submitBtn.disabled = true;
 
+      const qtyVal = parseInt(document.getElementById('quantity').value, 10);
       const payload = {
         customer_name: document.getElementById('customerName').value.trim(),
-        phone: document.getElementById('customerPhone').value.trim(),
+        customer_phone: document.getElementById('customerPhone').value.trim(),
         product_name: document.getElementById('productName').value.trim(),
-        quantity: Number(document.getElementById('quantity').value) || 1,
+        quantity: Number.isFinite(qtyVal) && qtyVal > 0 ? qtyVal : 1,
         notes: document.getElementById('notes').value.trim() || null,
         wilaya: document.getElementById('wilaya').value,
         commune: document.getElementById('commune').value.trim(),
@@ -729,7 +1030,7 @@
       card.innerHTML = `
         <div class="confirm-title">تم تسجيل طلبك بنجاح ♡</div>
         <div class="confirm-line">الزبون: ${escapeText(payload.customer_name)}</div>
-        <div class="confirm-line">المنتج: ${escapeText(payload.product_name)} (${payload.quantity})</div>
+        <div class="confirm-line">المنتج: ${escapeText(payload.product_name)} — <strong>الكمية:</strong> ${escapeText(payload.quantity)}</div>
         <div class="confirm-line">العنوان: ${escapeText(payload.wilaya)} - ${escapeText(payload.commune)}</div>
         <button type="button" class="new-order-btn" onclick="openOrderModal('')">طلب جديد</button>
       `;
@@ -746,17 +1047,36 @@
         const lines = Array.from(cardEl.querySelectorAll('.confirm-line')).map(el => el.innerText.trim());
         const fullSummary = `طلب Fahines DESIGN\n${lines.join('\n')}`;
 
+        const copyToClip = (onDone) => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(fullSummary).then(onDone).catch(onDone);
+          } else if (onDone) {
+            onDone();
+          }
+        };
+
         const actionsWrap = document.createElement('div');
         actionsWrap.className = 'copy-dm-actions';
+
+        const copyOnlyBtn = document.createElement('button');
+        copyOnlyBtn.type = 'button';
+        copyOnlyBtn.className = 'copy-go-btn copy-only-btn';
+        copyOnlyBtn.textContent = '📋 نسخ ملخص الطلب فقط';
+        copyOnlyBtn.onclick = () => {
+          copyToClip(() => {
+            copyOnlyBtn.textContent = '✅ تم نسخ ملخص الطلب';
+            setTimeout(() => {
+              copyOnlyBtn.textContent = '📋 نسخ ملخص الطلب فقط';
+            }, 2000);
+          });
+        };
 
         const igBtn = document.createElement('button');
         igBtn.type = 'button';
         igBtn.className = 'copy-go-btn';
         igBtn.textContent = '📋 نسخ الملخص والانتقال إلى خاص Instagram';
         igBtn.onclick = () => {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(fullSummary).catch(() => {});
-          }
+          copyToClip(() => {});
           window.open('https://www.instagram.com/f_h.design09', '_blank', 'noopener');
         };
 
@@ -765,14 +1085,14 @@
         fbBtn.className = 'copy-go-btn';
         fbBtn.textContent = '📋 نسخ الملخص والانتقال إلى خاص Facebook';
         fbBtn.onclick = () => {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(fullSummary).catch(() => {});
-          }
+          copyToClip(() => {});
           window.open('https://www.facebook.com/profile.php?id=61595205423914', '_blank', 'noopener');
         };
 
+        actionsWrap.appendChild(copyOnlyBtn);
         actionsWrap.appendChild(igBtn);
         actionsWrap.appendChild(fbBtn);
+
         const newOrderBtn = cardEl.querySelector('.new-order-btn');
         if (newOrderBtn) {
           cardEl.insertBefore(actionsWrap, newOrderBtn);
@@ -791,6 +1111,7 @@
     });
 
     loadStoreData();
+    loadCommunesDataset();
   </script>
 </body>
 </html>
