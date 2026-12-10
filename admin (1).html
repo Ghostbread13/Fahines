@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAHINES DESIGN | إدارة الفروع والمنتجات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg-page: #fff7fa;
+      --bg-card: #ffffff;
+      --pink-soft: #fde8ef;
+      --pink-pill: #f9d5e2;
+      --pink-border: #f3b5cb;
+      --pink-accent: #e57a9e;
+      --pink-dark: #c9587e;
+      --danger: #d6336c;
+      --text-main: #332228;
+      --text-muted: #7a5c66;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg-card);
+      border: 2.5px solid var(--pink-border);
+      border-radius: 28px;
+      padding: 22px 18px;
+      box-shadow: 0 14px 35px rgba(229, 122, 158, 0.14);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--pink-border);
+    }
+
+    h1 { font-size: 21px; font-weight: 800; color: var(--pink-dark); }
+
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .nav-link {
+      text-decoration: none;
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-border);
+      border-radius: 50px;
+      padding: 5px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .panel {
+      border: 1.8px solid var(--pink-border);
+      border-radius: 22px;
+      padding: 15px;
+      background: #fffcfd;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .full-col { grid-column: 1 / -1; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--pink-soft);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      background: #ffffff;
+      border-color: var(--pink-accent);
+    }
+
+    .btn {
+      background: var(--pink-accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 50px;
+      padding: 9px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--pink-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-accent);
+    }
+
+    .btn-danger {
+      background: #ffe5ea;
+      color: var(--danger);
+      border: 1.5px solid var(--danger);
+    }
+
+    .branches-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .branch-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pink-pill);
+      border-radius: 50px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mini-btn {
+      border: none;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 50px;
+      padding: 2px 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.del { color: var(--danger); }
+
+    .products-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .prod-card {
+      border: 1.8px solid var(--pink-border);
+      border-radius: 20px;
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prod-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      background: transparent;
+    }
+
+    .prod-cat {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      background: var(--pink-soft);
+      padding: 2px 9px;
+      border-radius: 20px;
+      width: fit-content;
+    }
+
+    .prod-title { font-size: 14.5px; font-weight: 800; }
+    .prod-desc { font-size: 12.5px; color: var(--text-muted); }
+
+    .prod-actions { display: flex; gap: 8px; margin-top: auto; }
+
+    .toast {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .toast.ok { display: block; background: var(--pink-soft); border: 1.5px solid var(--pink-accent); color: var(--text-main); }
+    .toast.err { display: block; background: #ffe5ea; border: 1.5px solid var(--danger); color: #a61e4d; }
+
+    @media (max-width: 560px) {
+      .form-grid, .products-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="top-bar">
+      <h1>لوحة إدارة FAHINES DESIGN</h1>
+      <div class="nav-links">
+        <a class="nav-link" href="index.html">واجهة الزبون</a>
+        <a class="nav-link" href="orders.html">الطلبيات</a>
+      </div>
+    </div>
+
+    <div id="toastMsg" class="toast"></div>
+
+    <!-- إدارة الفروع / التصنيفات -->
+    <section class="panel">
+      <h2 class="panel-title">إضافة أو تعديل فرع / تصنيف</h2>
+      <form id="branchForm" onsubmit="saveBranch(event)" class="form-grid">
+        <input type="hidden" id="editingBranchId" />
+        <input type="text" id="branchNameInput" class="input full-col" placeholder="اسم الفرع (مثال: كوادر، محافظ، كتب وتلوين، ملصقات)" required />
+        <div class="full-col" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn" id="saveBranchBtn">حفظ الفرع</button>
+          <button type="button" class="btn btn-secondary" onclick="resetBranchForm()">إلغاء</button>
+        </div>
+      </form>
+      <div class="branches-list" id="branchesList"></div>
+    </section>
+
+    <!-- إضافة / تعديل منتج مع الصورة -->
+    <section class="panel">
+      <h2 class="panel-title" id="productFormTitle">إضافة منتج جديد وتصنيفه</h2>
+      <form id="productForm" onsubmit="saveProduct(event)" class="form-grid">
+        <input type="hidden" id="editingProductId" />
+        <input type="hidden" id="existingImageUrl" />
+
+        <input type="text" id="productTitleInput" class="input" placeholder="اسم المنتج (مثال: كادر مضيء مخصص)" required />
+
+        <select id="productBranchSelect" class="select" required>
+          <option value="">اختر الفرع / التصنيف...</option>
+        </select>
+
+        <textarea id="productDescInput" class="textarea full-col" rows="2" placeholder="وصف مختصر للمنتج أو خيارات التخصيص..."></textarea>
+
+        <div class="full-col">
+          <label for="productImageInput" style="display:block; font-size:12.5px; font-weight:700; margin-bottom:4px;">
+            صورة المنتج (تُرفع إلى Supabase Storage):
+          </label>
+          <input type="file" id="productImageInput" class="input" accept="image/*" />
+        </div>
+
+        <div class="full-col" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn" id="saveProductBtn">حفظ المنتج</button>
+          <button type="button" class="btn btn-secondary" onclick="resetProductForm()">إفراغ الحقول</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- قائمة المنتجات المضافة للتعديل أو الحذف -->
+    <section class="panel">
+      <h2 class="panel-title">المنتجات المضافة (تعديل أو حذف)</h2>
+      <div class="products-list" id="productsList"></div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://jujaxqllxfeifrcfepek.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_fvzcS10l3cZqTSARnWbWSg_2S4JDXbt';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let branchesCache = [];
+    let productsCache = [];
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.className = isError ? 'toast err' : 'toast ok';
+    }
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadBranches() {
+      const { data, error } = await supabaseClient
+        .from('branches')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        showToast(`تعذر تحميل الفروع: ${error.message}`, true);
+        return;
+      }
+
+      branchesCache = data || [];
+      renderBranches();
+      renderBranchSelect();
+    }
+
+    function renderBranches() {
+      const list = document.getElementById('branchesList');
+      if (!branchesCache.length) {
+        list.innerHTML = '<span style="font-size:12.5px; color:#7a5c66;">لا توجد فروع بعد. أضف فرعاً من الأعلى.</span>';
+        return;
+      }
+
+      list.innerHTML = branchesCache.map(b => `
+        <div class="branch-chip">
+          <span>${escapeHtml(b.name)}</span>
+          <button type="button" class="mini-btn" onclick="startEditBranch('${b.id}')">تعديل</button>
+          <button type="button" class="mini-btn del" onclick="deleteBranch('${b.id}')">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function renderBranchSelect() {
+      const select = document.getElementById('productBranchSelect');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">اختر الفرع / التصنيف...</option>' +
+        branchesCache.map(b => `<option value="${escapeHtml(b.name)}" data-id="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      if (currentVal) select.value = currentVal;
+    }
+
+    function startEditBranch(id) {
+      const found = branchesCache.find(b => b.id === id);
+      if (!found) return;
+      document.getElementById('editingBranchId').value = found.id;
+      document.getElementById('branchNameInput').value = found.name;
+      document.getElementById('saveBranchBtn').textContent = 'تحديث الفرع';
+    }
+
+    function resetBranchForm() {
+      document.getElementById('editingBranchId').value = '';
+      document.getElementById('branchNameInput').value = '';
+      document.getElementById('saveBranchBtn').textContent = 'حفظ الفرع';
+    }
+
+    async function saveBranch(e) {
+      e.preventDefault();
+      const id = document.getElementById('editingBranchId').value;
+      const name = document.getElementById('branchNameInput').value.trim();
+      if (!name) return;
+
+      const btn = document.getElementById('saveBranchBtn');
+      btn.disabled = true;
+
+      const res = id
+        ? await supabaseClient.from('branches').update({ name }).eq('id', id)
+        : await supabaseClient.from('branches').insert([{ name }]);
+
+      btn.disabled = false;
+
+      if (res.error) {
+        showToast(`خطأ في حفظ الفرع: ${res.error.message}`, true);
+        return;
+      }
+
+      showToast(id ? 'تم تعديل الفرع بنجاح.' : 'تمت إضافة الفرع بنجاح.');
+      resetBranchForm();
+      await loadBranches();
+    }
+
+    async function deleteBranch(id) {
+      const { error } = await supabaseClient.from('branches').delete().eq('id', id);
+      if (error) {
+        showToast(`تعذر حذف الفرع: ${error.message}`, true);
+        return;
+      }
+      showToast('تم حذف الفرع.');
+      await loadBranches();
+    }
+
+    async function uploadProductImage(file) {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `prod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+      const { error } = await supabaseClient.storage
+        .from('product-images')
+        .upload(path, file, { cacheControl: '3600', upsert: false });
+
+      if (error) throw new Error(`فشل رفع الصورة: ${error.message}`);
+
+      const { data } = supabaseClient.storage.from('product-images').getPublicUrl(path);
+      return data?.publicUrl || null;
+    }
+
+    async function loadProducts() {
+      const { data, error } = await supabaseClient
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        showToast(`تعذر تحميل المنتجات: ${error.message}`, true);
+        return;
+      }
+
+      productsCache = data || [];
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('productsList');
+      if (!productsCache.length) {
+        container.innerHTML = '<p style="font-size:13px; color:#7a5c66;">لا توجد منتجات مضافة بعد.</p>';
+        return;
+      }
+
+      container.innerHTML = productsCache.map(p => `
+        <article class="prod-card">
+          ${p.image_url ? `<img class="prod-img" src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" />` : ''}
+          <span class="prod-cat">${escapeHtml(p.category_name)}</span>
+          <h3 class="prod-title">${escapeHtml(p.title)}</h3>
+          <p class="prod-desc">${escapeHtml(p.description || '')}</p>
+          <div class="prod-actions">
+            <button type="button" class="btn btn-secondary" style="flex:1;" onclick="startEditProduct('${p.id}')">تعديل</button>
+            <button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteProduct('${p.id}')">حذف</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function startEditProduct(id) {
+      const p = productsCache.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById('editingProductId').value = p.id;
+      document.getElementById('existingImageUrl').value = p.image_url || '';
+      document.getElementById('productTitleInput').value = p.title;
+      document.getElementById('productBranchSelect').value = p.category_name;
+      document.getElementById('productDescInput').value = p.description || '';
+      document.getElementById('productFormTitle').textContent = 'تعديل المنتج المحدد';
+      document.getElementById('saveProductBtn').textContent = 'حفظ التعديلات';
+      document.getElementById('productTitleInput').focus();
+    }
+
+    function resetProductForm() {
+      document.getElementById('productForm').reset();
+      document.getElementById('editingProductId').value = '';
+      document.getElementById('existingImageUrl').value = '';
+      document.getElementById('productFormTitle').textContent = 'إضافة منتج جديد وتصنيفه';
+      document.getElementById('saveProductBtn').textContent = 'حفظ المنتج';
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('editingProductId').value;
+      const title = document.getElementById('productTitleInput').value.trim();
+      const categorySelect = document.getElementById('productBranchSelect');
+      const category_name = categorySelect.value.trim();
+      const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+      const branch_id = selectedOption ? (selectedOption.getAttribute('data-id') || null) : null;
+      const description = document.getElementById('productDescInput').value.trim() || null;
+      const fileInput = document.getElementById('productImageInput');
+      const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+      const btn = document.getElementById('saveProductBtn');
+      btn.disabled = true;
+      btn.textContent = file ? 'جاري رفع الصورة...' : 'جاري الحفظ...';
+
+      let image_url = document.getElementById('existingImageUrl').value || null;
+
+      if (file) {
+        try {
+          image_url = await uploadProductImage(file);
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = id ? 'حفظ التعديلات' : 'حفظ المنتج';
+          showToast(err.message, true);
+          return;
+        }
+      }
+
+      const payload = { title, category_name, branch_id, description, image_url };
+      const res = id
+        ? await supabaseClient.from('products').update(payload).eq('id', id)
+        : await supabaseClient.from('products').insert([payload]);
+
+      btn.disabled = false;
+      btn.textContent = id ? 'حفظ التعديلات' : 'حفظ المنتج';
+
+      if (res.error) {
+        showToast(`خطأ في حفظ المنتج: ${res.error.message}`, true);
+        return;
+      }
+
+      showToast(id ? 'تم تعديل المنتج بنجاح.' : 'تمت إضافة المنتج بنجاح.');
+      resetProductForm();
+      await loadProducts();
+    }
+
+    async function deleteProduct(id) {
+      const { error } = await supabaseClient.from('products').delete().eq('id', id);
+      if (error) {
+        showToast(`تعذر حذف المنتج: ${error.message}`, true);
+        return;
+      }
+      showToast('تم حذف المنتج.');
+      await loadProducts();
+    }
+
+    loadBranches();
+    loadProducts();
+  </script>
+</body>
+</html>

@@ -18,6 +18,7 @@
       --pink-border: #f3b5cb;
       --pink-accent: #e57a9e;
       --pink-dark: #c9587e;
+      --danger: #d6336c;
       --text-main: #332228;
       --text-muted: #7a5c66;
     }
@@ -76,6 +77,14 @@
       margin-top: 8px;
     }
 
+    .nav-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
     .controls-panel {
       background: #fffcfd;
       border: 2px solid var(--pink-border);
@@ -112,8 +121,13 @@
       transition: 0.2s;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background: var(--pink-dark);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-soft {
@@ -124,6 +138,16 @@
 
     .btn-soft:hover {
       background: var(--pink-pill);
+    }
+
+    .btn-danger {
+      background: #ffe5ea;
+      color: var(--danger);
+      border: 1.5px solid var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #ffd1da;
     }
 
     .count-badge {
@@ -235,6 +259,13 @@
       flex-wrap: wrap;
     }
 
+    .action-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
     .status-select {
       font-family: 'Cairo', sans-serif;
       font-size: 13px;
@@ -267,8 +298,97 @@
       font-size: 13.5px;
       font-weight: 700;
       display: none;
-      z-index: 99;
+      z-index: 200;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(51, 34, 40, 0.45);
+      z-index: 150;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 2.5px solid var(--pink-border);
+      border-radius: 28px;
+      padding: 20px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--pink-dark);
+    }
+
+    .close-modal-btn {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-border);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .form-field {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--pink-soft);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-input:focus {
+      background: #ffffff;
+      border-color: var(--pink-accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
     }
   </style>
 </head>
@@ -277,11 +397,14 @@
     <header>
       <h1 class="brand-title">FAHINES DESIGN</h1>
       <div class="pill-title">متابعة وتنظيم الطلبيات 📋</div>
+      <div class="nav-row">
+        <a class="btn btn-soft" href="admin.html">إدارة الفروع والمنتجات</a>
+      </div>
     </header>
 
     <section class="controls-panel">
       <div class="top-bar">
-        <button class="btn" onclick="loadOrders()">🔄 تحديث الطلبيات</button>
+        <button type="button" class="btn" id="refreshOrdersBtn">🔄 تحديث الطلبيات</button>
         <div class="count-badge" id="ordersCount">المعروض: 0</div>
       </div>
 
@@ -291,9 +414,8 @@
           id="searchInput"
           class="search-input"
           placeholder="ابحث بالاسم، الهاتف، المنتج، أو الولاية..."
-          oninput="renderOrders()"
         />
-        <select id="statusFilter" class="filter-select" onchange="renderOrders()">
+        <select id="statusFilter" class="filter-select" aria-label="تصفية حسب الحالة">
           <option value="الكل">كل الحالات</option>
           <option value="جديد">جديد</option>
           <option value="تم التواصل">تم التواصل</option>
@@ -308,6 +430,59 @@
       <div class="empty-msg">جاري تحميل الطلبيات...</div>
     </section>
   </main>
+
+  <div class="modal-backdrop" id="editOrderModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2 class="modal-title" id="editModalTitle">تعديل بيانات الطلبية</h2>
+        <button type="button" class="close-modal-btn" id="closeEditModalBtn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <form id="editOrderForm">
+        <input type="hidden" id="editOrderId" />
+
+        <div class="form-field">
+          <label class="form-label" for="editCustomerName">اسم الزبون</label>
+          <input class="form-input" type="text" id="editCustomerName" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="editCustomerPhone">رقم الهاتف</label>
+          <input class="form-input" type="tel" id="editCustomerPhone" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="editProductName">المنتج / العمل</label>
+          <input class="form-input" type="text" id="editProductName" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="editQuantity">الكمية</label>
+          <input class="form-input" type="number" id="editQuantity" min="1" max="100000" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="editWilaya">الولاية</label>
+          <input class="form-input" type="text" id="editWilaya" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="editCommune">البلدية</label>
+          <input class="form-input" type="text" id="editCommune" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="editNotes">تفاصيل التخصيص / الملاحظات</label>
+          <input class="form-input" type="text" id="editNotes" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="cancelEditBtn">إلغاء</button>
+          <button type="submit" class="btn" id="saveEditBtn">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div id="toastMsg" class="toast-msg"></div>
 
@@ -417,15 +592,17 @@
             <div class="order-item"><span>📝 ملاحظات:</span> ${escapeHtml(order.notes || 'لا توجد')}</div>
 
             <div class="order-actions">
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-soft" onclick="copyPhone('${escapeHtml(order.customer_phone)}')">📋 نسخ الرقم</button>
+              <div class="action-group">
+                <button type="button" class="btn btn-soft copy-phone-btn" data-phone="${escapeHtml(order.customer_phone || '')}">📋 نسخ الرقم</button>
                 ${cleanPhone ? `<a class="btn btn-soft" href="tel:${escapeHtml(cleanPhone)}">📞 اتصال</a>` : ''}
+                <button type="button" class="btn btn-soft edit-order-btn" data-order-id="${escapeHtml(String(order.id))}">✏️ تعديل</button>
+                <button type="button" class="btn btn-danger delete-order-btn" data-order-id="${escapeHtml(String(order.id))}">🗑️ حذف</button>
               </div>
 
               <select
                 class="status-select"
                 aria-label="تغيير حالة الطلب"
-                onchange="updateOrderStatus(${order.id}, this.value)"
+                data-order-id="${escapeHtml(String(order.id))}"
               >
                 ${optionsHtml}
               </select>
@@ -448,6 +625,79 @@
       }
     }
 
+    function openEditOrderModal(orderId) {
+      const order = allOrders.find(item => String(item.id) === String(orderId));
+      if (!order) return;
+
+      document.getElementById('editOrderId').value = order.id;
+      document.getElementById('editCustomerName').value = order.customer_name || '';
+      document.getElementById('editCustomerPhone').value = order.customer_phone || '';
+      document.getElementById('editProductName').value = order.product_name || '';
+      document.getElementById('editQuantity').value = order.quantity || 1;
+      document.getElementById('editWilaya').value = order.wilaya || '';
+      document.getElementById('editCommune').value = order.commune || '';
+      document.getElementById('editNotes').value = order.notes || '';
+
+      document.getElementById('editOrderModal').classList.add('open');
+      document.getElementById('editCustomerName').focus();
+    }
+
+    function closeEditOrderModal() {
+      document.getElementById('editOrderModal').classList.remove('open');
+    }
+
+    async function saveEditedOrder(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('editOrderId').value;
+      const saveBtn = document.getElementById('saveEditBtn');
+      saveBtn.disabled = true;
+
+      const updatedFields = {
+        customer_name: document.getElementById('editCustomerName').value.trim(),
+        customer_phone: document.getElementById('editCustomerPhone').value.trim(),
+        product_name: document.getElementById('editProductName').value.trim(),
+        quantity: Number(document.getElementById('editQuantity').value) || 1,
+        wilaya: document.getElementById('editWilaya').value.trim(),
+        commune: document.getElementById('editCommune').value.trim(),
+        notes: document.getElementById('editNotes').value.trim() || null
+      };
+
+      const { error } = await supabaseClient
+        .from('orders')
+        .update(updatedFields)
+        .eq('id', orderId);
+
+      saveBtn.disabled = false;
+
+      if (error) {
+        showToast(`خطأ في تعديل الطلبية: ${error.message}`);
+        return;
+      }
+
+      allOrders = allOrders.map(item =>
+        String(item.id) === String(orderId) ? { ...item, ...updatedFields } : item
+      );
+      closeEditOrderModal();
+      renderOrders();
+      showToast('تم حفظ تعديلات الطلبية بنجاح');
+    }
+
+    async function deleteOrder(orderId) {
+      const { error } = await supabaseClient
+        .from('orders')
+        .delete()
+        .eq('id', orderId);
+
+      if (error) {
+        showToast(`تعذر حذف الطلبية: ${error.message}`);
+        return;
+      }
+
+      allOrders = allOrders.filter(item => String(item.id) !== String(orderId));
+      renderOrders();
+      showToast('تم حذف الطلبية');
+    }
+
     async function updateOrderStatus(orderId, newStatus) {
       const { error } = await supabaseClient
         .from('orders')
@@ -460,11 +710,50 @@
       }
 
       allOrders = allOrders.map(item =>
-        item.id === orderId ? { ...item, status: newStatus } : item
+        String(item.id) === String(orderId) ? { ...item, status: newStatus } : item
       );
       renderOrders();
       showToast(`تم تحديث الحالة إلى: ${newStatus}`);
     }
+
+    document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrders);
+    document.getElementById('searchInput').addEventListener('input', renderOrders);
+    document.getElementById('statusFilter').addEventListener('change', renderOrders);
+
+    document.getElementById('closeEditModalBtn').addEventListener('click', closeEditOrderModal);
+    document.getElementById('cancelEditBtn').addEventListener('click', closeEditOrderModal);
+    document.getElementById('editOrderForm').addEventListener('submit', saveEditedOrder);
+
+    const editModalEl = document.getElementById('editOrderModal');
+    editModalEl.addEventListener('click', (e) => {
+      if (e.target === editModalEl) closeEditOrderModal();
+    });
+
+    const ordersListEl = document.getElementById('ordersList');
+    ordersListEl.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('.copy-phone-btn');
+      if (copyBtn) {
+        copyPhone(copyBtn.dataset.phone || '');
+        return;
+      }
+
+      const editBtn = e.target.closest('.edit-order-btn');
+      if (editBtn) {
+        openEditOrderModal(editBtn.dataset.orderId);
+        return;
+      }
+
+      const deleteBtn = e.target.closest('.delete-order-btn');
+      if (deleteBtn) {
+        deleteOrder(deleteBtn.dataset.orderId);
+      }
+    });
+
+    ordersListEl.addEventListener('change', (e) => {
+      const selectEl = e.target.closest('.status-select');
+      if (!selectEl) return;
+      updateOrderStatus(selectEl.dataset.orderId, selectEl.value);
+    });
 
     loadOrders();
   </script>
