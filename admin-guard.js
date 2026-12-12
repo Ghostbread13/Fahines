@@ -32,7 +32,6 @@
     return;
   }
 
-  // إخفاء محتوى الصفحة حتى يتم التحقق
   const hideStyle = document.createElement('style');
   hideStyle.id = 'fahines-guard-hide';
   hideStyle.textContent = `
@@ -50,39 +49,43 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: clamp(12px, 3vw, 24px);
+      overflow-y: auto;
       font-family: 'Cairo', sans-serif;
     }
     #fahinesLockCard {
       width: 100%;
-      max-width: 390px;
+      max-width: min(420px, 94vw);
+      max-height: 92dvh;
+      overflow-y: auto;
       background: #ffffff;
       border: 2.5px solid #f3b5cb;
-      border-radius: 28px;
-      padding: 22px 18px;
+      border-radius: clamp(20px, 3vw, 28px);
+      padding: clamp(18px, 3.5vw, 24px) clamp(14px, 3vw, 20px);
       text-align: center;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
       color: #332228;
     }
     #fahinesLockCard h2 {
-      font-size: 18px;
+      font-size: clamp(16px, 2.4vw, 19px);
       font-weight: 800;
       color: #c9587e;
       margin-bottom: 6px;
     }
     #fahinesLockCard p {
-      font-size: 13px;
+      font-size: clamp(12.5px, 1.8vw, 13.5px);
       color: #7a5c66;
       margin-bottom: 14px;
+      line-height: 1.5;
     }
     #fahinesPassInput {
       width: 100%;
       background: #fde8ef;
       border: 1.5px solid #f3b5cb;
       border-radius: 16px;
-      padding: 10px 14px;
+      padding: clamp(9px, 1.5vw, 11px) 14px;
       font-family: 'Cairo', sans-serif;
-      font-size: 14px;
+      font-size: clamp(13.5px, 2vw, 14.5px);
       color: #332228;
       outline: none;
       text-align: center;
@@ -98,9 +101,9 @@
       color: #ffffff;
       border: none;
       border-radius: 50px;
-      padding: 10px 16px;
+      padding: clamp(9px, 1.5vw, 11px) 16px;
       font-family: 'Cairo', sans-serif;
-      font-size: 14px;
+      font-size: clamp(13.5px, 2vw, 14.5px);
       font-weight: 800;
       cursor: pointer;
     }

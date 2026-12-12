@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="admin-guard.js"></script>
+  <script src="admin-guard.js"></script>
 
   <style>
     :root {
@@ -30,19 +30,19 @@
       font-family: 'Cairo', sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
-      min-height: 100vh;
-      padding: 20px 14px 48px;
+      min-height: 100dvh;
+      padding: clamp(12px, 2.5vw, 28px) clamp(10px, 2.5vw, 24px) 48px;
       display: flex;
       justify-content: center;
     }
 
     .container {
       width: 100%;
-      max-width: 780px;
+      max-width: min(1240px, 98vw);
       background: var(--bg-card);
       border: 2.5px solid var(--pink-border);
-      border-radius: 28px;
-      padding: 22px 18px;
+      border-radius: clamp(20px, 3vw, 32px);
+      padding: clamp(14px, 2.5vw, 26px);
       box-shadow: 0 14px 35px rgba(229, 122, 158, 0.14);
     }
 
@@ -52,14 +52,23 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: clamp(14px, 2vw, 20px);
       padding-bottom: 12px;
       border-bottom: 1.5px dashed var(--pink-border);
     }
 
-    h1 { font-size: 21px; font-weight: 800; color: var(--pink-dark); }
+    h1 {
+      font-size: clamp(17px, 2.6vw, 24px);
+      font-weight: 800;
+      color: var(--pink-dark);
+    }
 
-    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
     .nav-link {
       text-decoration: none;
@@ -67,21 +76,27 @@
       color: var(--pink-dark);
       border: 1.5px solid var(--pink-border);
       border-radius: 50px;
-      padding: 5px 13px;
-      font-size: 12.5px;
+      padding: 6px 14px;
+      font-family: 'Cairo', sans-serif;
+      font-size: clamp(12px, 1.5vw, 13.5px);
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      background: var(--pink-pill);
     }
 
     .panel {
       border: 1.8px solid var(--pink-border);
-      border-radius: 22px;
-      padding: 15px;
+      border-radius: clamp(16px, 2.2vw, 24px);
+      padding: clamp(12px, 2vw, 20px);
       background: #fffcfd;
-      margin-bottom: 18px;
+      margin-bottom: clamp(14px, 2vw, 20px);
     }
 
     .panel-title {
-      font-size: 15.5px;
+      font-size: clamp(14.5px, 2vw, 17px);
       font-weight: 800;
       color: var(--text-main);
       margin-bottom: 12px;
@@ -89,8 +104,8 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: clamp(10px, 1.5vw, 14px);
     }
 
     .full-col { grid-column: 1 / -1; }
@@ -100,9 +115,9 @@
       background: var(--pink-soft);
       border: 1.5px solid transparent;
       border-radius: 14px;
-      padding: 9px 12px;
+      padding: clamp(8px, 1.2vw, 11px) 13px;
       font-family: 'Cairo', sans-serif;
-      font-size: 13.5px;
+      font-size: clamp(13px, 1.6vw, 14px);
       color: var(--text-main);
       outline: none;
     }
@@ -114,10 +129,10 @@
 
     .preview-box {
       display: none;
-      margin-top: 8px;
+      margin-top: 10px;
       border: 1.5px dashed var(--pink-border);
       border-radius: 16px;
-      padding: 8px;
+      padding: 10px;
       background: #ffffff;
       text-align: center;
     }
@@ -127,12 +142,13 @@
     }
 
     .preview-img {
-      max-width: 220px;
-      max-height: 220px;
+      max-width: min(260px, 80vw);
+      max-height: min(240px, 35dvh);
       width: auto;
       height: auto;
       border-radius: 12px;
       display: inline-block;
+      object-fit: contain;
     }
 
     .btn {
@@ -140,9 +156,9 @@
       color: #ffffff;
       border: none;
       border-radius: 50px;
-      padding: 9px 16px;
+      padding: clamp(8px, 1.2vw, 10px) clamp(14px, 2vw, 18px);
       font-family: 'Cairo', sans-serif;
-      font-size: 13.5px;
+      font-size: clamp(12.5px, 1.6vw, 14px);
       font-weight: 700;
       cursor: pointer;
     }
@@ -173,10 +189,11 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
       background: var(--pink-pill);
       border-radius: 50px;
       padding: 5px 12px;
-      font-size: 13px;
+      font-size: clamp(12px, 1.5vw, 13px);
       font-weight: 700;
     }
 
@@ -196,27 +213,30 @@
 
     .products-list {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      align-items: start;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-auto-flow: dense;
+      gap: clamp(12px, 1.8vw, 18px);
+      align-items: stretch;
     }
 
     .prod-card {
       border: 1.8px solid var(--pink-border);
       border-radius: 20px;
-      padding: 12px;
+      padding: clamp(10px, 1.5vw, 14px);
       background: #ffffff;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      height: 100%;
     }
 
     .prod-img {
       width: 100%;
-      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
       display: block;
       border-radius: 14px;
-      background: transparent;
+      background: var(--pink-soft);
     }
 
     .prod-badges {
@@ -246,10 +266,15 @@
       width: fit-content;
     }
 
-    .prod-title { font-size: 14.5px; font-weight: 800; }
-    .prod-desc { font-size: 12.5px; color: var(--text-muted); }
+    .prod-title { font-size: clamp(14px, 1.8vw, 15.5px); font-weight: 800; }
+    .prod-desc { font-size: clamp(12px, 1.5vw, 13px); color: var(--text-muted); line-height: 1.45; }
 
-    .prod-actions { display: flex; gap: 8px; margin-top: auto; }
+    .prod-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
 
     .toast {
       margin-bottom: 14px;
@@ -263,8 +288,10 @@
     .toast.ok { display: block; background: var(--pink-soft); border: 1.5px solid var(--pink-accent); color: var(--text-main); }
     .toast.err { display: block; background: #ffe5ea; border: 1.5px solid var(--danger); color: #a61e4d; }
 
-    @media (max-width: 560px) {
-      .form-grid, .products-list { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .products-list {
+        grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      }
     }
   </style>
 </head>
@@ -276,13 +303,11 @@
         <a class="nav-link" href="index.html">واجهة الزبون</a>
         <a class="nav-link" href="orders.html">الطلبيات</a>
         <button type="button" class="nav-link" onclick="window.fahinesLockAdmin()">🔒 قفل</button>
-
       </div>
     </div>
 
     <div id="toastMsg" class="toast"></div>
 
-    <!-- إدارة الفروع / التصنيفات -->
     <section class="panel">
       <h2 class="panel-title">إضافة أو تعديل فرع / تصنيف</h2>
       <form id="branchForm" onsubmit="saveBranch(event)" class="form-grid">
@@ -296,7 +321,6 @@
       <div class="branches-list" id="branchesList"></div>
     </section>
 
-    <!-- إضافة / تعديل منتج مع الصورة -->
     <section class="panel">
       <h2 class="panel-title" id="productFormTitle">إضافة منتج جديد وتصنيفه</h2>
       <form id="productForm" onsubmit="saveProduct(event)" class="form-grid">
@@ -338,7 +362,6 @@
       </form>
     </section>
 
-    <!-- قائمة المنتجات المضافة للتعديل أو الحذف -->
     <section class="panel">
       <h2 class="panel-title">المنتجات المضافة (تعديل أو حذف)</h2>
       <div class="products-list" id="productsList"></div>
@@ -346,9 +369,9 @@
   </main>
 
   <script>
-    const SUPABASE_URL = 'https://jujaxqllxfeifrcfepek.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_fvzcS10l3cZqTSARnWbWSg_2S4JDXbt';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const STORE_URL = 'https://jujaxqllxfeifrcfepek.supabase.co';
+    const STORE_KEY = 'sb_publishable_fvzcS10l3cZqTSARnWbWSg_2S4JDXbt';
+    const supabaseClient = window.supabase.createClient(STORE_URL, STORE_KEY);
 
     let branchesCache = [];
     let productsCache = [];
@@ -487,6 +510,20 @@
       return data?.publicUrl || null;
     }
 
+    function extractStorageFilePath(imageUrl) {
+      if (!imageUrl) return null;
+      const marker = '/object/public/product-images/';
+      const idx = imageUrl.indexOf(marker);
+      if (idx === -1) return null;
+      return decodeURIComponent(imageUrl.slice(idx + marker.length).split('?')[0]);
+    }
+
+    async function removeStorageImageIfOwned(imageUrl) {
+      const filePath = extractStorageFilePath(imageUrl);
+      if (!filePath) return;
+      await supabaseClient.storage.from('product-images').remove([filePath]);
+    }
+
     function sortProductsList(items) {
       return [...items].sort((a, b) => {
         const aHasOrder = a.sort_order !== null && a.sort_order !== undefined && a.sort_order !== '';
@@ -535,7 +572,7 @@
 
         return `
           <article class="prod-card">
-            ${p.image_url ? `<img class="prod-img" src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" />` : ''}
+            ${p.image_url ? `<img class="prod-img" src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" onerror="this.style.display='none';" />` : ''}
             <div class="prod-badges">
               <span class="prod-cat">${escapeHtml(p.category_name)}</span>
               ${metaParts.map(m => `<span class="prod-meta">${escapeHtml(m)}</span>`).join('')}
@@ -614,7 +651,8 @@
       btn.disabled = true;
       btn.textContent = file ? 'جاري رفع الصورة...' : 'جاري الحفظ...';
 
-      let image_url = document.getElementById('existingImageUrl').value || null;
+      const oldImageUrl = document.getElementById('existingImageUrl').value || null;
+      let image_url = oldImageUrl;
 
       if (file) {
         try {
@@ -640,6 +678,10 @@
         return;
       }
 
+      if (id && file && oldImageUrl && oldImageUrl !== image_url) {
+        await removeStorageImageIfOwned(oldImageUrl);
+      }
+
       showToast(id ? 'تم تعديل المنتج بنجاح.' : 'تمت إضافة المنتج بنجاح.');
       resetProductForm();
       await loadProducts();
@@ -655,7 +697,12 @@
         showToast(`تعذر حذف المنتج: ${error.message}`, true);
         return;
       }
-      showToast('تم حذف المنتج.');
+
+      if (found && found.image_url) {
+        await removeStorageImageIfOwned(found.image_url);
+      }
+
+      showToast('تم حذف المنتج وصورته من التخزين.');
       await loadProducts();
     }
 

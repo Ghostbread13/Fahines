@@ -39,30 +39,30 @@
       background-size: 40px 40px;
       background-position: 0 0, 20px 20px;
       color: var(--text-main);
-      min-height: 100vh;
-      padding: 20px 14px 40px;
+      min-height: 100dvh;
+      padding: clamp(12px, 2.5vw, 28px) clamp(10px, 2.5vw, 24px) 44px;
       display: flex;
       justify-content: center;
     }
 
     .container {
       width: 100%;
-      max-width: 660px;
+      max-width: min(1160px, 98vw);
       background: var(--bg-card);
       border: 2.5px solid var(--pink-border);
-      border-radius: 32px;
-      padding: 24px 18px;
+      border-radius: clamp(20px, 3vw, 32px);
+      padding: clamp(14px, 2.5vw, 26px);
       box-shadow: 0 14px 35px rgba(229, 122, 158, 0.14);
     }
 
     header {
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: clamp(14px, 2vw, 20px);
     }
 
     .brand-title {
       font-family: 'Playfair Display', serif;
-      font-size: 32px;
+      font-size: clamp(24px, 4vw, 36px);
       color: var(--text-main);
     }
 
@@ -71,9 +71,9 @@
       border: 2px dashed #ffffff;
       box-shadow: 0 0 0 3px var(--pink-pill);
       border-radius: 50px;
-      padding: 8px 24px;
+      padding: clamp(6px, 1vw, 8px) clamp(16px, 3vw, 26px);
       display: inline-block;
-      font-size: 18px;
+      font-size: clamp(14.5px, 2.2vw, 19px);
       font-weight: 800;
       margin-top: 8px;
     }
@@ -89,9 +89,9 @@
     .controls-panel {
       background: #fffcfd;
       border: 2px solid var(--pink-border);
-      border-radius: 24px;
-      padding: 14px;
-      margin-bottom: 16px;
+      border-radius: clamp(16px, 2.2vw, 24px);
+      padding: clamp(12px, 1.8vw, 18px);
+      margin-bottom: clamp(14px, 2vw, 18px);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -112,6 +112,16 @@
       align-items: center;
     }
 
+    .live-badge {
+      background: #eafaf1;
+      border: 1.5px solid #2b8a57;
+      color: #1e6b42;
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
     .stats-strip {
       display: flex;
       gap: 6px;
@@ -124,7 +134,7 @@
       color: var(--text-main);
       padding: 5px 11px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: clamp(11.5px, 1.5vw, 12.5px);
       font-weight: 700;
       cursor: pointer;
       font-family: 'Cairo', sans-serif;
@@ -143,9 +153,9 @@
       color: #fff;
       border: none;
       border-radius: 50px;
-      padding: 8px 16px;
+      padding: clamp(7px, 1.1vw, 9px) clamp(12px, 1.8vw, 16px);
       font-family: 'Cairo', sans-serif;
-      font-size: 13.5px;
+      font-size: clamp(12px, 1.5vw, 13.5px);
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
@@ -190,7 +200,7 @@
       color: var(--pink-dark);
       padding: 6px 14px;
       border-radius: 50px;
-      font-size: 13px;
+      font-size: clamp(12px, 1.5vw, 13px);
       font-weight: 700;
     }
 
@@ -203,7 +213,7 @@
     .search-input,
     .filter-select {
       font-family: 'Cairo', sans-serif;
-      font-size: 13.5px;
+      font-size: clamp(13px, 1.6vw, 14px);
       background: var(--pink-soft);
       border: 1.5px solid var(--pink-border);
       border-radius: 16px;
@@ -213,21 +223,31 @@
     }
 
     .search-input {
-      flex: 1;
-      min-width: 180px;
+      flex: 1 1 220px;
+      min-width: 160px;
+    }
+
+    .filter-select {
+      flex: 0 1 190px;
+      min-width: 140px;
     }
 
     .orders-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-auto-flow: dense;
+      gap: clamp(12px, 1.8vw, 18px);
+      align-items: stretch;
     }
 
     .order-card {
       border: 2px solid var(--pink-border);
       background: #fffcfd;
-      border-radius: 24px;
-      padding: 15px 16px;
+      border-radius: clamp(18px, 2.2vw, 24px);
+      padding: clamp(13px, 1.8vw, 18px);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
     }
 
     .order-top {
@@ -242,7 +262,7 @@
     }
 
     .customer-name {
-      font-size: 16px;
+      font-size: clamp(14.5px, 1.9vw, 16.5px);
       font-weight: 800;
       color: var(--text-main);
     }
@@ -272,9 +292,10 @@
     }
 
     .order-item {
-      font-size: 14px;
+      font-size: clamp(13px, 1.6vw, 14px);
       margin-bottom: 6px;
       color: var(--text-main);
+      line-height: 1.45;
     }
 
     .order-item span {
@@ -283,7 +304,7 @@
     }
 
     .order-actions {
-      margin-top: 12px;
+      margin-top: auto;
       padding-top: 10px;
       border-top: 1.5px dashed var(--pink-pill);
       display: flex;
@@ -295,14 +316,14 @@
 
     .action-group {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     .status-select {
       font-family: 'Cairo', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       background: var(--pink-soft);
       border: 1.5px solid var(--pink-border);
@@ -312,6 +333,7 @@
     }
 
     .empty-msg {
+      grid-column: 1 / -1;
       text-align: center;
       padding: 30px 14px;
       background: var(--pink-soft);
@@ -334,6 +356,8 @@
       display: none;
       z-index: 200;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      max-width: 92vw;
+      text-align: center;
     }
 
     .modal-backdrop {
@@ -342,7 +366,7 @@
       inset: 0;
       background: rgba(51, 34, 40, 0.45);
       z-index: 150;
-      padding: 16px;
+      padding: clamp(12px, 3vw, 24px);
       align-items: center;
       justify-content: center;
       overflow-y: auto;
@@ -354,13 +378,13 @@
 
     .modal-card {
       width: 100%;
-      max-width: 520px;
+      max-width: min(560px, 94vw);
       background: var(--bg-card);
       border: 2.5px solid var(--pink-border);
-      border-radius: 28px;
-      padding: 20px 16px;
+      border-radius: clamp(20px, 3vw, 28px);
+      padding: clamp(16px, 2.5vw, 22px);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
-      max-height: 92vh;
+      max-height: 92dvh;
       overflow-y: auto;
     }
 
@@ -372,7 +396,7 @@
     }
 
     .modal-title {
-      font-size: 17px;
+      font-size: clamp(15.5px, 2.2vw, 18px);
       font-weight: 800;
       color: var(--pink-dark);
     }
@@ -421,6 +445,7 @@
     .modal-actions {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
       justify-content: flex-end;
       margin-top: 14px;
     }
@@ -443,6 +468,7 @@
         <div class="top-actions-group">
           <button type="button" class="btn" id="refreshOrdersBtn">🔄 تحديث الطلبيات</button>
           <button type="button" class="btn btn-soft" id="openAddOrderBtn">➕ إضافة طلبية يدوياً</button>
+          <span class="live-badge" id="realtimeStatus">⚡ اتصال فوري نشط</span>
         </div>
         <div class="count-badge" id="ordersCount">المعروض: 0</div>
       </div>
@@ -472,7 +498,6 @@
     </section>
   </main>
 
-  <!-- نافذة إضافة طلبية يدوياً -->
   <div class="modal-backdrop" id="addOrderModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
     <div class="modal-card">
       <div class="modal-top">
@@ -535,7 +560,6 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل بيانات الطلبية -->
   <div class="modal-backdrop" id="editOrderModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
     <div class="modal-card">
       <div class="modal-top">
@@ -611,6 +635,25 @@
 
     const STATUS_OPTIONS = ['جديد', 'تم التواصل', 'قيد التنفيذ', 'مكتمل', 'ملغى'];
 
+    function playNewOrderChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (_) {}
+    }
+
     function showToast(message) {
       const toast = document.getElementById('toastMsg');
       toast.textContent = message;
@@ -618,7 +661,7 @@
       clearTimeout(window.toastTimer);
       window.toastTimer = setTimeout(() => {
         toast.style.display = 'none';
-      }, 2200);
+      }, 2600);
     }
 
     function escapeHtml(text) {
@@ -802,7 +845,10 @@
         ? data[0]
         : { ...newOrderPayload, id: `tmp-${Date.now()}`, created_at: new Date().toISOString() };
 
-      allOrders = [insertedOrder, ...allOrders];
+      const exists = allOrders.some(item => String(item.id) === String(insertedOrder.id));
+      if (!exists) {
+        allOrders = [insertedOrder, ...allOrders];
+      }
       closeAddOrderModal();
       renderStats();
       renderOrders();
@@ -925,6 +971,46 @@
       showToast(`تم تحديث الحالة إلى: ${newStatus}`);
     }
 
+    function subscribeRealtimeOrders() {
+      const badge = document.getElementById('realtimeStatus');
+      try {
+        supabaseClient
+          .channel('orders-realtime-channel')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+            if (payload.eventType === 'INSERT' && payload.new) {
+              const incoming = payload.new;
+              const exists = allOrders.some(o => String(o.id) === String(incoming.id));
+              if (!exists) {
+                allOrders = [incoming, ...allOrders];
+                renderStats();
+                renderOrders();
+                playNewOrderChime();
+                showToast(`طلبية جديدة من: ${incoming.customer_name || 'زبون'}`);
+              }
+            } else if (payload.eventType === 'UPDATE' && payload.new) {
+              allOrders = allOrders.map(o =>
+                String(o.id) === String(payload.new.id) ? { ...o, ...payload.new } : o
+              );
+              renderStats();
+              renderOrders();
+            } else if (payload.eventType === 'DELETE' && payload.old) {
+              allOrders = allOrders.filter(o => String(o.id) !== String(payload.old.id));
+              renderStats();
+              renderOrders();
+            }
+          })
+          .subscribe((status) => {
+            if (badge) {
+              badge.textContent = status === 'SUBSCRIBED'
+                ? '⚡ اتصال فوري نشط'
+                : '🔄 بانتظار التحديث';
+            }
+          });
+      } catch (_) {
+        if (badge) badge.textContent = '🔄 تحديث يدوي متاح';
+      }
+    }
+
     document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrders);
     document.getElementById('openAddOrderBtn').addEventListener('click', openAddOrderModal);
     document.getElementById('closeAddModalBtn').addEventListener('click', closeAddOrderModal);
@@ -991,7 +1077,7 @@
       updateOrderStatus(selectEl.dataset.orderId, selectEl.value);
     });
 
-    loadOrders();
+    loadOrders().then(subscribeRealtimeOrders);
   </script>
 </body>
 </html>
