@@ -1158,66 +1158,7 @@
       hideCommuneSuggestions();
       if (typeof window.submitOrderToSupabase === 'function') {
         await window.submitOrderToSupabase(e);
-        return;
       }
-
-      const submitBtn = document.getElementById('submitBtn');
-      const card = document.getElementById('confirmationCard');
-      const cleanPhone = phoneInputEl.value.replace(/\D/g, '');
-
-      if (cleanPhone.length < 10 || cleanPhone.length > 12) {
-        phoneInputEl.setCustomValidity('رقم الهاتف خاطئ: يجب أن يتكون من 10 إلى 12 رقماً.');
-        phoneInputEl.reportValidity();
-        card.style.display = 'block';
-        card.className = 'confirmation-box error-box';
-        card.innerHTML = `<div class="confirm-title">رقم الهاتف خاطئ</div><div class="confirm-line">يجب أن يتكون رقم الهاتف من 10 إلى 12 رقماً فقط.</div>`;
-        phoneInputEl.focus();
-        return;
-      }
-
-      phoneInputEl.setCustomValidity('');
-      submitBtn.disabled = true;
-
-      const qtyVal = parseInt(document.getElementById('quantity').value, 10);
-      const deliveryType = document.getElementById('deliveryType')?.value.trim() || '';
-      const socialHandle = document.getElementById('socialHandle')?.value.trim() || '';
-      const rawNotes = document.getElementById('notes').value.trim();
-      const notesArr = [];
-      if (rawNotes) notesArr.push(rawNotes);
-      if (deliveryType) notesArr.push(`التوصيل: ${deliveryType}`);
-      if (socialHandle) notesArr.push(`حساب التواصل: ${socialHandle}`);
-
-      const payload = {
-        customer_name: document.getElementById('customerName').value.trim(),
-        customer_phone: cleanPhone,
-        product_name: document.getElementById('productName').value.trim(),
-        quantity: Number.isFinite(qtyVal) && qtyVal > 0 ? qtyVal : 1,
-        notes: notesArr.length ? notesArr.join(' | ') : null,
-        wilaya: document.getElementById('wilaya').value,
-        commune: document.getElementById('commune').value.trim(),
-        status: 'جديد'
-      };
-
-      const { error } = await storeClient.from('orders').insert([payload]);
-      submitBtn.disabled = false;
-
-      card.style.display = 'block';
-      if (error) {
-        card.className = 'confirmation-box error-box';
-        card.innerHTML = `<div class="confirm-title">تعذر تسجيل الطلب</div><div class="confirm-line">${escapeText(error.message)}</div>`;
-        return;
-      }
-
-      card.className = 'confirmation-box success-box';
-      card.innerHTML = `
-        <div class="confirm-title">تم تسجيل طلبك بنجاح ♡</div>
-        <div class="confirm-line">الزبون: ${escapeText(payload.customer_name)}</div>
-        <div class="confirm-line">الهاتف: ${escapeText(payload.customer_phone)}</div>
-        <div class="confirm-line">المنتج: ${escapeText(payload.product_name)} — <strong>الكمية:</strong> ${escapeText(payload.quantity)}</div>
-        <div class="confirm-line">العنوان: ${escapeText(payload.wilaya)} - ${escapeText(payload.commune)}</div>
-        <button type="button" class="new-order-btn" onclick="openOrderModal('')">طلب جديد</button>
-      `;
-      document.getElementById('orderForm').style.display = 'none';
     });
 
     const modalEl = document.getElementById('orderModal');

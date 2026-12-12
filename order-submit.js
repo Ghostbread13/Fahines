@@ -2,6 +2,8 @@ const SUPABASE_URL = 'https://jujaxqllxfeifrcfepek.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_fvzcS10l3cZqTSARnWbWSg_2S4JDXbt';
 const supabaseClient = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+let lastOrderTimestamp = 0;
+
 function escapeHtml(text) {
   if (text === null || text === undefined) return '';
   return String(text)
@@ -9,6 +11,15 @@ function escapeHtml(text) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function sanitizePlainText(text, maxLen = 300) {
+  if (!text) return '';
+  return String(text)
+    .replace(/<[^>]*>/g, '')
+    .replace(/javascript:/gi, '')
+    .trim()
+    .slice(0, maxLen);
 }
 
 function selectCategory(prefix, btnEl) {
@@ -41,7 +52,33 @@ async function submitOrderToSupabase(event) {
   const card = document.getElementById('confirmationCard');
   const phoneInput = document.getElementById('customerPhone');
 
+  const now = Date.now();
+  if (now - lastOrderTimestamp < 3000) {
+    card.className = 'confirmation-box error-box';
+    card.style.display = 'block';
+    card.textContent = 'يرجى الانتظار بضع ثوانٍ قبل إرسال طلب آخر.';
+    return;
+  }
+
+  const customerName = sanitizePlainText(document.getElementById('customerName').value, 100);
   const rawPhone = phoneInput.value.replace(/\D/g, '');
+  const productName = sanitizePlainText(document.getElementById('productName').value, 150);
+  const wilaya = sanitizePlainText(document.getElementById('wilaya').value, 80);
+  const commune = sanitizePlainText(document.getElementById('commune').value, 100);
+  const rawNotes = sanitizePlainText(document.getElementById('notes').value, 400);
+  const socialHandle = document.getElementById('socialHandle')
+    ? sanitizePlainText(document.getElementById('socialHandle').value, 120)
+    : '';
+  const deliveryType = document.getElementById('deliveryType')
+    ? sanitizePlainText(document.getElementById('deliveryType').value, 60)
+    : '';
+
+  if (customerName.length < 2) {
+    card.className = 'confirmation-box error-box';
+    card.style.display = 'block';
+    card.textContent = 'يرجى إدخال اسم الزبون بشكل صحيح.';
+    return;
+  }
 
   if (rawPhone.length < 10 || rawPhone.length > 12) {
     phoneInput.setCustomValidity('رقم الهاتف خاطئ: يجب أن يتكون من 10 إلى 12 رقماً.');
@@ -55,28 +92,27 @@ async function submitOrderToSupabase(event) {
 
   phoneInput.setCustomValidity('');
 
-  const qtyValue = parseInt(document.getElementById('quantity').value, 10);
-  const rawNotes = document.getElementById('notes').value.trim();
-  const socialHandle = document.getElementById('socialHandle')
-    ? document.getElementById('socialHandle').value.trim()
-    : '';
-  const deliveryType = document.getElementById('deliveryType')
-    ? document.getElementById('deliveryType').value.trim()
-    : '';
+  if (!wilaya || !commune || !productName) {
+    card.className = 'confirmation-box error-box';
+    card.style.display = 'block';
+    card.textContent = 'يرجى استكمال بيانات المنتج والولاية والبلدية.';
+    return;
+  }
 
+  const qtyValue = parseInt(document.getElementById('quantity').value, 10);
   const notesParts = [];
   if (rawNotes) notesParts.push(rawNotes);
   if (deliveryType) notesParts.push(`التوصيل: ${deliveryType}`);
   if (socialHandle) notesParts.push(`حساب التواصل: ${socialHandle}`);
 
   const orderData = {
-    customer_name: document.getElementById('customerName').value.trim(),
+    customer_name: customerName,
     customer_phone: rawPhone,
-    product_name: document.getElementById('productName').value.trim(),
-    quantity: Number.isFinite(qtyValue) && qtyValue > 0 ? qtyValue : 1,
+    product_name: productName,
+    quantity: Number.isFinite(qtyValue) && qtyValue > 0 ? Math.min(qtyValue, 100000) : 1,
     notes: notesParts.length ? notesParts.join(' | ') : null,
-    wilaya: document.getElementById('wilaya').value.trim(),
-    commune: document.getElementById('commune').value.trim(),
+    wilaya,
+    commune,
     status: 'جديد'
   };
 
@@ -100,6 +136,7 @@ async function submitOrderToSupabase(event) {
     return;
   }
 
+  lastOrderTimestamp = Date.now();
   form.style.display = 'none';
   card.className = 'confirmation-box success-box';
   card.style.display = 'block';

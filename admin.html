@@ -302,7 +302,7 @@
       <div class="nav-links">
         <a class="nav-link" href="index.html">واجهة الزبون</a>
         <a class="nav-link" href="orders.html">الطلبيات</a>
-        <button type="button" class="nav-link" onclick="window.fahinesLockAdmin()">🔒 قفل</button>
+        <button type="button" class="nav-link" onclick="triggerAdminLock()">🔒 قفل</button>
       </div>
     </div>
 
@@ -371,10 +371,21 @@
   <script>
     const STORE_URL = 'https://jujaxqllxfeifrcfepek.supabase.co';
     const STORE_KEY = 'sb_publishable_fvzcS10l3cZqTSARnWbWSg_2S4JDXbt';
-    const supabaseClient = window.supabase.createClient(STORE_URL, STORE_KEY);
+    const supabaseClient =
+      window.supabaseClient ||
+      window.supabase.createClient(STORE_URL, STORE_KEY);
+    window.supabaseClient = supabaseClient;
 
     let branchesCache = [];
     let productsCache = [];
+
+    function triggerAdminLock() {
+      if (typeof window.lockAdminPanel === 'function') {
+        window.lockAdminPanel();
+      } else if (typeof window.fahinesLockAdmin === 'function') {
+        window.fahinesLockAdmin();
+      }
+    }
 
     function showToast(msg, isError = false) {
       const el = document.getElementById('toastMsg');
@@ -389,6 +400,15 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function cleanStr(text, maxLen = 300) {
+      if (!text) return '';
+      return String(text)
+        .replace(/<[^>]*>/g, '')
+        .replace(/javascript:/gi, '')
+        .trim()
+        .slice(0, maxLen);
     }
 
     function updateImagePreview(url = '') {
@@ -429,8 +449,8 @@
       list.innerHTML = branchesCache.map(b => `
         <div class="branch-chip">
           <span>${escapeHtml(b.name)}</span>
-          <button type="button" class="mini-btn" onclick="startEditBranch('${b.id}')">تعديل</button>
-          <button type="button" class="mini-btn del" onclick="deleteBranch('${b.id}')">حذف</button>
+          <button type="button" class="mini-btn" onclick="startEditBranch('${escapeHtml(b.id)}')">تعديل</button>
+          <button type="button" class="mini-btn del" onclick="deleteBranch('${escapeHtml(b.id)}')">حذف</button>
         </div>
       `).join('');
     }
@@ -439,12 +459,12 @@
       const select = document.getElementById('productBranchSelect');
       const currentVal = select.value;
       select.innerHTML = '<option value="">اختر الفرع / التصنيف...</option>' +
-        branchesCache.map(b => `<option value="${escapeHtml(b.name)}" data-id="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+        branchesCache.map(b => `<option value="${escapeHtml(b.name)}" data-id="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');
       if (currentVal) select.value = currentVal;
     }
 
     function startEditBranch(id) {
-      const found = branchesCache.find(b => b.id === id);
+      const found = branchesCache.find(b => String(b.id) === String(id));
       if (!found) return;
       document.getElementById('editingBranchId').value = found.id;
       document.getElementById('branchNameInput').value = found.name;
@@ -460,7 +480,7 @@
     async function saveBranch(e) {
       e.preventDefault();
       const id = document.getElementById('editingBranchId').value;
-      const name = document.getElementById('branchNameInput').value.trim();
+      const name = cleanStr(document.getElementById('branchNameInput').value, 80);
       if (!name) return;
 
       const btn = document.getElementById('saveBranchBtn');
@@ -483,7 +503,7 @@
     }
 
     async function deleteBranch(id) {
-      const found = branchesCache.find(b => b.id === id);
+      const found = branchesCache.find(b => String(b.id) === String(id));
       const label = found ? ` "${found.name}"` : '';
       if (!window.confirm(`هل أنت متأكد من حذف الفرع${label}؟`)) return;
 
@@ -580,8 +600,8 @@
             <h3 class="prod-title">${escapeHtml(p.title)}</h3>
             <p class="prod-desc">${escapeHtml(p.description || '')}</p>
             <div class="prod-actions">
-              <button type="button" class="btn btn-secondary" style="flex:1;" onclick="startEditProduct('${p.id}')">تعديل</button>
-              <button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteProduct('${p.id}')">حذف</button>
+              <button type="button" class="btn btn-secondary" style="flex:1;" onclick="startEditProduct('${escapeHtml(p.id)}')">تعديل</button>
+              <button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteProduct('${escapeHtml(p.id)}')">حذف</button>
             </div>
           </article>
         `;
@@ -589,7 +609,7 @@
     }
 
     function startEditProduct(id) {
-      const p = productsCache.find(item => item.id === id);
+      const p = productsCache.find(item => String(item.id) === String(id));
       if (!p) return;
 
       document.getElementById('editingProductId').value = p.id;
@@ -634,18 +654,20 @@
     async function saveProduct(e) {
       e.preventDefault();
       const id = document.getElementById('editingProductId').value;
-      const title = document.getElementById('productTitleInput').value.trim();
+      const title = cleanStr(document.getElementById('productTitleInput').value, 150);
       const categorySelect = document.getElementById('productBranchSelect');
-      const category_name = categorySelect.value.trim();
+      const category_name = cleanStr(categorySelect.value, 80);
       const selectedOption = categorySelect.options[categorySelect.selectedIndex];
       const branch_id = selectedOption ? (selectedOption.getAttribute('data-id') || null) : null;
-      const price = document.getElementById('productPriceInput').value.trim() || null;
-      const availability = document.getElementById('productAvailabilitySelect').value || 'متوفر';
+      const price = cleanStr(document.getElementById('productPriceInput').value, 60) || null;
+      const availability = cleanStr(document.getElementById('productAvailabilitySelect').value, 40) || 'متوفر';
       const sortRaw = document.getElementById('productSortOrderInput').value.trim();
       const sort_order = sortRaw !== '' ? Number(sortRaw) : null;
-      const description = document.getElementById('productDescInput').value.trim() || null;
+      const description = cleanStr(document.getElementById('productDescInput').value, 400) || null;
       const fileInput = document.getElementById('productImageInput');
       const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+      if (!title || !category_name) return;
 
       const btn = document.getElementById('saveProductBtn');
       btn.disabled = true;
@@ -688,7 +710,7 @@
     }
 
     async function deleteProduct(id) {
-      const found = productsCache.find(p => p.id === id);
+      const found = productsCache.find(p => String(p.id) === String(id));
       const label = found ? ` "${found.title}"` : '';
       if (!window.confirm(`هل أنت متأكد من حذف المنتج${label} نهائياً؟`)) return;
 
@@ -706,8 +728,16 @@
       await loadProducts();
     }
 
-    loadBranches();
-    loadProducts();
+    function initAdminPage() {
+      loadBranches();
+      loadProducts();
+    }
+
+    if (typeof window.ensureAdminAccess === 'function') {
+      window.ensureAdminAccess(initAdminPage);
+    } else {
+      initAdminPage();
+    }
   </script>
 </body>
 </html>
